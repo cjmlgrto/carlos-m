@@ -49,8 +49,8 @@ h3{font-size:1rem;font-weight:400;color:var(--fg1)}
 .done h3{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--fg2)}
 .done .addr,.done p:not(.addr):not(.links),.done .links{opacity:.6}
 .spot{position:relative}
-.snap{position:absolute;top:.5rem;bottom:.5rem;right:0;aspect-ratio:1;padding:3px;border:0;background:#fff;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.14);transform:rotate(4deg);cursor:pointer;z-index:1;transition:opacity .3s,transform .3s}
-.snap img{display:block;width:100%;height:100%;object-fit:cover;border-radius:1px}
+.snap{position:absolute;top:.5rem;bottom:.5rem;right:0;aspect-ratio:1;padding:0;border:0;background:none;border-radius:2px;transform:rotate(4deg);cursor:pointer;z-index:1;transition:opacity .3s,transform .3s}
+.snap img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;filter:grayscale(1)}
 .snap.away{opacity:0;transform:rotate(9deg) translate(12px,-6px);pointer-events:none}
 .snap:focus-visible{outline:2px solid var(--fg3);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.snap{transition:opacity .2s}.snap.away{transform:rotate(4deg)}}
