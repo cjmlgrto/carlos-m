@@ -1,147 +1,163 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Host · A Day in SF</title>
+<meta name="robots" content="noindex"><title>A Day in SF</title>
 <link rel="stylesheet" href="/day/day.css">
 <script src="/day/qrcode.js"></script>
-<style>body{max-width:900px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}.gallery img{width:100%;border-radius:10px;background:#fff;display:block}.gallery figcaption{font-size:13px}.ladder{margin:12px 0 12px 22px}.ladder li{padding:3px 0;font-size:19px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+<style>
+/* Presentation screen. Bare-bones for now; real styling comes with the photos. */
+html,body{height:100%}
+body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#app{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 6vw;min-height:0;overflow:auto}
+.big{font-size:clamp(40px,7vw,110px);line-height:1.04;letter-spacing:-.03em;font-weight:700}
+.sub{font-size:clamp(20px,2.4vw,36px);color:var(--dim);margin-top:1.2vh}
+.kicker{font-size:clamp(14px,1.4vw,22px);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:1.5vh}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.6vw;margin-top:4vh}
+.o{position:relative;overflow:hidden;background:var(--tile);border-radius:20px;padding:2.4vh 1.8vw;font-size:clamp(22px,2.6vw,42px);font-weight:600;border:3px solid transparent}
+.o .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.22;transition:width .6s}
+.o span,.o b{position:relative}.o b{float:right}
+.o.win{border-color:var(--accent)}
+.outcome{margin-top:4vh;font-size:clamp(22px,2.8vw,44px);line-height:1.25;max-width:26em}
+.lobby{display:flex;gap:6vw;align-items:center;flex-wrap:wrap}
+#qr svg,#qrs svg{display:block;width:100%;height:auto;background:#fff;padding:12px;border-radius:16px}
+.lobby .qrbox{width:min(40vh,40vw,420px)}
+.names{margin-top:2vh;font-size:clamp(16px,1.6vw,24px);color:var(--dim);max-width:30em}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(22vw,220px),1fr));gap:1.2vw;margin-top:3vh}
+.gallery img{width:100%;border-radius:14px;background:#fff;display:block}.gallery figcaption{font-size:16px;color:var(--dim)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:3vh}
+.ladder{margin:1vh 0 0 1.4em}.ladder li{padding:.4vh 0;font-size:clamp(18px,2vw,30px)}
+.cards{display:flex;flex-wrap:wrap;gap:1vw;margin-top:4vh}.cards .o{font-size:clamp(20px,2.2vw,34px)}
+#bar{display:flex;align-items:center;gap:20px;padding:14px 6vw;border-top:1px solid var(--line)}
+#prog{flex:1;height:10px;background:var(--tile);border-radius:6px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#stat{font-size:clamp(16px,1.6vw,24px);min-width:11em}
+#bar button{font-size:clamp(16px,1.6vw,24px);padding:14px 26px}
+#qrs{position:fixed;right:20px;top:20px;width:96px}
+#corner{position:fixed;left:14px;bottom:70px;font-size:12px;opacity:.5}#corner a{color:inherit}
+#test{position:fixed;right:10px;bottom:70px;width:340px;max-height:60vh;overflow:auto;box-shadow:0 8px 30px #0005}
+</style>
 </head><body>
-<section id="main" class="hide">
-  <div class="row"><h1 style="flex:1">A Day in SF</h1><button id="new" class="secondary">New game</button></div>
-  <div class="cols">
-    <div>
-      <div class="card" id="qrcard"><div id="qr"></div><p class="dim" id="joinurl"></p><p><b id="count">0</b> <span class="dim">playing</span></p><p id="names" class="dim"></p></div>
-      <div class="card"><p class="dim">From the room</p><div id="inbox"></div></div>
-    </div>
-    <div>
-      <details class="card" id="test" open><summary><b>Test tools</b></summary>
-        <p class="dim">Jump to scene</p><div class="row" id="jump"></div>
-        <div class="row"><button id="bots" class="secondary">+ 5 bot players</button><button id="preview" class="secondary">Phone preview</button><a href="/day/" target="_blank" rel="noopener"><button class="secondary" type="button">Player in new window</button></a></div>
-        <p class="dim" id="botmsg">Bots auto-vote and draw each scene, so you can test alone.</p>
-        <iframe id="pv" class="hide" style="width:100%;max-width:390px;height:640px;border:1px solid var(--line);border-radius:18px;background:var(--bg)"></iframe>
-      </details>
-      <div class="card" id="scene"></div>
-      <div class="row"><button id="act"></button><button id="skip" class="secondary hide">Skip vote</button></div>
-      <p class="dim" id="status"></p>
-    </div>
-  </div>
-</section>
+<main id="app"></main>
+<div id="qrs" class="hide"></div>
+<footer id="bar"><div id="prog"><i></i></div><div id="stat"></div><button id="act" class="hide"></button></footer>
+<div id="corner"><a href="#" id="new">New game</a> · <a href="?test">test tools</a></div>
+<details class="card hide" id="test" open><summary><b>Test tools</b></summary>
+  <p class="dim">Jump to scene</p><div class="row" id="jump"></div>
+  <div class="row"><button id="bots" class="secondary">+ 5 bot players</button><button id="preview" class="secondary">Phone preview</button></div>
+  <p class="dim" id="botmsg">Bots vote and draw by themselves each scene.</p>
+  <iframe id="pv" class="hide" style="width:100%;height:560px;border:1px solid var(--line);border-radius:18px;background:var(--bg)"></iframe>
+</details>
 <script>
 const API = "/api/day", $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let story = null, H = null;
 const call = (action, data, extra = "") => fetch(API + (data ? "" : `?action=${action}${extra}`), data ? { method: "POST", body: JSON.stringify({ action, ...data }) } : { cache: "no-store" }).then(r => r.json());
+let story, H, booting = false, lastKey = "";
+
+const YESNO = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
+const optsOf = sc => sc.options || YESNO, typeOf = sc => sc.type || "choice";
+const idx = () => H.game.view && H.game.view.index != null ? H.game.view.index : -1;
+const url = location.origin + "/day/";
+const qrSVG = (cell) => { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(cell, 0); };
 
 async function init() {
   story = await (await fetch("/day/story.json", { cache: "no-store" })).json();
-  await refresh(); setInterval(refresh, 1500);
+  if (location.search.includes("test")) $("test").classList.remove("hide");
+  $("qrs").innerHTML = qrSVG(4);
+  await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
 }
-let booting = false;
 async function refresh() {
-  const r = await call("host", null, (H && ["voting", "result"].includes(H.game.phase) && H.game.view) ? ({ draw: "&drawings=1", rank: "&ranks=1" })[H.game.view.type] || "" : "");
+  const v = H && H.game.view, ph = H && H.game.phase;
+  // Heavy data (drawings, rankings, names) is only fetched when it's about to be shown.
+  const extra = !H ? "" : ph === "lobby" ? "&names=1" : ph === "result" && v ? ({ draw: "&drawings=1", rank: "&ranks=1" })[v.type] || "" : "";
+  const r = await call("host", null, extra);
   if (r.error) return;
   if (r.game.gid === "none" && !booting) { booting = true; await call("newGame", {}); booting = false; return refresh(); }
-  $("main").classList.remove("hide"); H = r; draw();
+  H = r; draw();
+}
+
+function setBar(pct, text, label, fn) {
+  $("prog").firstElementChild.style.width = pct + "%"; $("stat").textContent = text;
+  const a = $("act"); a.classList.toggle("hide", !label); a.textContent = label || ""; a.onclick = fn;
 }
 const labelsOf = sc => Object.fromEntries((sc.cards || []).map(c => [c.id, c.label]));
-function ladderHTML(sc, ranks) {
-  const L = labelsOf(sc), n = ranks.length, avg = {};
-  sc.cards.forEach(c => avg[c.id] = n ? ranks.reduce((t, o) => t + o.indexOf(c.id) + 1, 0) / n : 0);
-  const sorted = sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]);
-  return `<ol class="ladder">${sorted.map(c => `<li>${esc(c.label)} <span class="dim">avg ${n ? avg[c.id].toFixed(1) : "-"}</span></li>`).join("")}</ol><p class="dim">${n} of ${H.players.length} locked in</p>`;
-}
-const YESNO = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
-const optsOf = sc => sc.options || YESNO;
-const typeOf = sc => sc.type || "choice";
-const idx = () => (H.game.view && H.game.view.index != null) ? H.game.view.index : -1;
+const nextFn = () => idx() >= story.scenes.length - 1 ? endGame : () => openScene(idx() + 1);
+const nextLabel = () => idx() >= story.scenes.length - 1 ? "End the day" : "Next →";
 
 function draw() {
-  const g = H.game, scene = story.scenes[idx()];
-  const url = location.origin + "/day/";
-  if ($("joinurl").textContent !== url) {
-    $("joinurl").textContent = url;
-    const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag(6, 0);
-  }
+  const g = H.game, v = g.view, sc = v && story.scenes[v.index], members = H.players;
+  const key = JSON.stringify([g.gid, g.phase, g.round, H.n, H.players, JSON.stringify(H.tally), H.drawings && H.drawings.length, H.ranks && H.ranks.length, H.names && H.names.length]);
   drawJump(); botsAct();
-  $("count").textContent = H.players.length;
-  $("names").textContent = H.players.map(p => p.name).join(", ");
-  $("inbox").innerHTML = H.messages.slice().reverse().map(m => `<div class="msg"><b>${esc(m.name)}</b> ${esc(m.text)}</div>`).join("") || `<p class="dim">Nothing yet.</p>`;
+  if (key === lastKey) return; lastKey = key;
+  $("qrs").classList.toggle("hide", g.phase === "lobby");
+  const app = $("app");
 
-  const act = $("act"), skip = $("skip");
-  skip.classList.add("hide"); act.disabled = false;
-  if (g.gid === "none") { $("scene").innerHTML = `<p class="dim">No game yet.</p>`; act.textContent = "Open a new game"; act.onclick = newGame; return; }
-  if (g.phase === "lobby") {
-    $("scene").innerHTML = `<h2>Lobby</h2><p class="dim">Show the QR code. Start when everyone's in.</p>`;
-    act.textContent = "Start the day"; act.onclick = () => openScene(0);
-  } else if (g.phase === "voting") {
-    const total = H.votes || 0;
-    const head = `<p class="time">${esc(scene.time)} · scene ${idx() + 1}/${story.scenes.length}</p><h2>${esc(scene.title)}</h2><p>${esc(scene.text)}</p>`;
-    if (typeOf(scene) === "draw") {
-      const ds = H.drawings || [];
-      $("scene").innerHTML = head + `<div class="gallery">${ds.map(d => `<figure><img src="${d.img}"><figcaption class="dim">${esc(d.name)}</figcaption></figure>`).join("")}</div><p class="dim">${ds.length} of ${H.players.length} drawn</p>`;
-      act.textContent = "Close drawing"; act.onclick = closeDraw; return;
-    }
-    if (typeOf(scene) === "rank") {
-      $("scene").innerHTML = head + `<p class="dim">Room's average ladder, live:</p>` + ladderHTML(scene, H.ranks || []);
-      act.textContent = "Reveal"; act.onclick = closeRank; return;
-    }
-    $("scene").innerHTML = head +
-      optsOf(scene).map(o => { const n = H.tally[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
-        return `<div class="opt"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)} <b>${n}</b></span></div>`; }).join("") +
-      `<p class="dim">${total} of ${H.players.length} voted</p>`;
-    act.textContent = "Close vote"; act.onclick = closeVote;
-  } else if (g.phase === "result") {
-    const v = g.view;
-    if (v.type === "rank") {
-      const L = labelsOf(story.scenes[idx()]);
-      $("scene").innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2><p class="dim">The room said:</p>` + ladderHTML(story.scenes[idx()], H.ranks || []) + `<p class="dim">The real chain:</p><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol><p>${esc(v.outcome)}</p>`;
-      const last = idx() >= story.scenes.length - 1;
-      act.textContent = last ? "End the day" : "Next scene"; act.onclick = last ? endGame : () => openScene(idx() + 1); return;
-    }
-    $("scene").innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2>` + (v.type === "draw"
-      ? `<div class="gallery">${(H.drawings || v.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption class="dim">${esc(d.name)}</figcaption></figure>`).join("")}</div>`
-      : `<p class="dim">Winner: <b>${esc(v.winnerLabel)}</b>${v.tie ? " (tie, picked at random)" : ""}</p>`) + `<p>${esc(v.outcome)}</p>`;
-    const last = idx() >= story.scenes.length - 1;
-    act.textContent = last ? "End the day" : "Next scene"; act.onclick = last ? endGame : () => openScene(idx() + 1);
-  } else {
-    $("scene").innerHTML = `<h2>The end.</h2>`; act.textContent = "New game"; act.onclick = newGame;
+  if (g.phase === "lobby" || g.phase === "idle") {
+    app.innerHTML = `<div class="lobby"><div class="qrbox" id="qr">${qrSVG(8)}</div><div><div class="kicker">Scan to join</div><div class="big">A Day in SF</div><p class="sub">${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p></div></div>`;
+    setBar(0, "", "Start the day →", () => openScene(0)); return;
   }
+  if (g.phase === "ended") { app.innerHTML = `<div class="big">The end.</div><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
+
+  const head = `<div class="kicker">${esc(v.time)} · ${v.index + 1} of ${story.scenes.length}</div><div class="big">${esc(v.title)}</div><p class="sub">${esc(v.text)}</p>`;
+  const type = typeOf(sc);
+
+  if (g.phase === "voting") {
+    let body = "";
+    if (type === "choice" || type === "binary") body = `<div class="opts">${optsOf(sc).map(o => `<div class="o"><span>${esc(o.label)}</span></div>`).join("")}</div>`;
+    if (type === "rank") body = `<div class="cards">${sc.cards.map(c => `<div class="o">${esc(c.label)}</div>`).join("")}</div>`;
+    if (type === "draw") body = `<p class="outcome dim">Drawing on their phones…</p>`;
+    app.innerHTML = head + body;
+    const pct = members ? Math.round(100 * H.n / members) : 0, all = members > 0 && H.n >= members;
+    setBar(pct, `${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
+    return;
+  }
+
+  // result
+  let body = "";
+  if (type === "choice" || type === "binary") {
+    const t = H.tally, total = Object.values(t).reduce((a, b) => a + b, 0), top = Math.max(0, ...optsOf(sc).map(o => t[o.id] || 0));
+    body = `<div class="opts">${optsOf(sc).map(o => { const n = t[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
+      return `<div class="o ${o.id === v.winner ? "win" : ""}"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${n}</b></div>`; }).join("")}</div>`;
+  } else if (type === "draw") {
+    body = `<div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div>`;
+  } else if (type === "rank") {
+    const ranks = H.ranks || [], n = ranks.length, avg = {};
+    sc.cards.forEach(c => avg[c.id] = n ? ranks.reduce((t, o) => t + o.indexOf(c.id) + 1, 0) / n : 0);
+    const sorted = sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]);
+    body = `<div class="two"><div><div class="kicker">The room said</div><ol class="ladder">${sorted.map(c => `<li>${esc(c.label)}</li>`).join("")}</ol></div><div><div class="kicker">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
+  }
+  app.innerHTML = head.replace(/<p class="sub">.*?<\/p>/, "") + body + `<p class="outcome">${esc(v.outcome || "")}</p>`;
+  setBar(100, v.tie ? "Tie, picked at random" : "", nextLabel(), nextFn());
 }
 
-const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); refresh(); } };
+const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); lastKey = ""; refresh(); } };
 async function openScene(i) {
-  const s = story.scenes[i];
-  const type = typeOf(s);
+  const s = story.scenes[i], type = typeOf(s);
   await call("setView", { phase: "voting", newRound: true, view: { index: i, type, time: s.time, title: s.title, text: s.text, cards: s.cards ? s.cards.map(c => ({ id: c.id, label: c.label })) : undefined, options: (type === "draw" || type === "rank") ? [] : optsOf(s).map(o => ({ id: o.id, label: o.label })) } });
-  refresh();
+  lastKey = ""; refresh();
 }
-async function closeVote() {
-  const s = story.scenes[idx()], t = H.tally;
-  const max = Math.max(0, ...optsOf(s).map(o => t[o.id] || 0));
-  const top = optsOf(s).filter(o => (t[o.id] || 0) === max);
-  const win = top[Math.floor(Math.random() * top.length)];
-  await call("setView", { phase: "result", view: { ...H.game.view, winner: win.id, winnerLabel: win.label, outcome: win.outcome, tie: top.length > 1, tally: t } });
-  refresh();
+// One Reveal for every type: lock the round, show what people chose and the real answer.
+async function reveal() {
+  const s = story.scenes[idx()], type = typeOf(s);
+  let view = { ...H.game.view, outcome: s.outcome || "" };
+  if (type === "choice" || type === "binary") {
+    const t = (await call("host", null, "&tally=1")).tally, opts = optsOf(s);
+    const max = Math.max(0, ...opts.map(o => t[o.id] || 0)), top = opts.filter(o => (t[o.id] || 0) === max);
+    const win = top[Math.floor(Math.random() * top.length)];
+    view = { ...view, winner: win.id, winnerLabel: win.label, outcome: win.outcome, tie: top.length > 1 };
+  } else if (type === "rank") { const L = labelsOf(s); view.answer = s.reveal || s.answer.map(a => L[a]); }
+  await call("setView", { phase: "result", view });
+  lastKey = ""; refresh();
 }
-async function closeRank() {
-  const s = story.scenes[idx()], L = labelsOf(s);
-  await call("setView", { phase: "result", view: { ...H.game.view, answer: s.reveal || s.answer.map(a => L[a]), outcome: s.outcome || "" } });
-  refresh();
-}
-async function closeDraw() {
-  const s = story.scenes[idx()];
-  await call("setView", { phase: "result", view: { ...H.game.view, outcome: s.outcome || "" } });
-  refresh();
-}
-const endGame = async () => { await call("setView", { phase: "ended" }); refresh(); };
+const endGame = async () => { await call("setView", { phase: "ended" }); lastKey = ""; refresh(); };
+$("new").onclick = e => { e.preventDefault(); newGame(); };
+document.addEventListener("keydown", e => { if ([" ", "Enter", "ArrowRight"].includes(e.key) && !$("act").classList.contains("hide") && e.target === document.body) { e.preventDefault(); $("act").click(); } });
 
-// ---- test tools ----
+// ---- test tools (?test) ----
 let bots = [], botRound = null;
 const post = (action, data) => fetch(API, { method: "POST", body: JSON.stringify({ action, ...data }) }).then(r => r.json());
 $("bots").onclick = async () => {
   const names = ["Bot Ava", "Bot Ben", "Bot Cy", "Bot Dee", "Bot Eli", "Bot Fay", "Bot Gus", "Bot Hal"];
   for (let i = 0; i < 5; i++) { const r = await post("join", { name: names[bots.length % names.length] }); if (r.pid) bots.push(r); }
-  $("botmsg").textContent = `${bots.length} bots in. They act on each new scene.`; botRound = null; refresh();
+  $("botmsg").textContent = `${bots.length} bots in. They act on each new scene.`; botRound = null; lastKey = ""; refresh();
 };
 function doodle(seed) {
   const c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d");
@@ -163,8 +179,6 @@ function drawJump() {
   const j = $("jump"); if (j.children.length === story.scenes.length) return;
   j.innerHTML = ""; story.scenes.forEach((sc, i) => { const b = document.createElement("button"); b.className = "secondary"; b.textContent = i + 1; b.title = sc.title; b.onclick = () => openScene(i); j.appendChild(b); });
 }
-
-$("new").onclick = newGame;
 init();
 </script>
 </body></html>

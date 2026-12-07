@@ -5,8 +5,8 @@
    "id": "coffee",
    "type": "choice",
    "time": "7:30 AM",
-   "title": "Coffee?",
-   "text": "The day starts. Do I get a coffee?",
+   "title": "Do I get a coffee?",
+   "text": "The day starts.",
    "options": [
     {
      "id": "hedge",
@@ -29,8 +29,8 @@
    "id": "shuttle",
    "type": "choice",
    "time": "8:15 AM",
-   "title": "Which shuttle?",
-   "text": "I'm taking the shuttle bus all the way to the office. There are a few. Which one do I catch?",
+   "title": "Which shuttle do I take?",
+   "text": "All the way to the office.",
    "options": [
     {
      "id": "early",
@@ -48,8 +48,8 @@
    "id": "arrive",
    "type": "choice",
    "time": "9:30 AM",
-   "title": "I arrive at the office",
-   "text": "What's first on my calendar?",
+   "title": "What's first on my calendar?",
+   "text": "I arrive at the office.",
    "options": [
     {
      "id": "meeting",
@@ -77,15 +77,15 @@
    "id": "howiwork",
    "type": "draw",
    "time": "10:30 AM",
-   "title": "How do I work?",
-   "text": "Draw what you think my work setup looks like while I build software with an AI agent.",
+   "title": "Draw how I work",
+   "text": "Draw what you think my setup looks like while I build software with an AI agent.",
    "outcome": "Reveal: I'm barely at my desk. I walk around talking to an agent on my phone, and the software gets built on the fly."
   },
   {
    "id": "slide",
    "type": "draw",
    "time": "11:30 AM",
-   "title": "Hallway ambush",
+   "title": "Draw my slide",
    "text": "Someone just asked me to present in five minutes. Draw the one slide I make.",
    "outcome": "Slides are a big part of my job. I have to be ready to make one at a moment's notice."
   },
@@ -141,8 +141,8 @@
    "id": "lunch",
    "type": "choice",
    "time": "12:30 PM",
-   "title": "Lunch",
-   "text": "What am I eating? And do I eat alone?",
+   "title": "What's for lunch?",
+   "text": "At the cafe.",
    "options": [
     {
      "id": "salad",
@@ -170,8 +170,8 @@
    "id": "afternoon",
    "type": "choice",
    "time": "2:30 PM",
-   "title": "Afternoon curveball",
-   "text": "Something lands on my afternoon. What is it? (Keeping it vague. Confidential!)",
+   "title": "What lands on my afternoon?",
+   "text": "Confidential, so I'll keep it vague.",
    "options": [
     {
      "id": "secret",
@@ -204,8 +204,8 @@
    "id": "home",
    "type": "binary",
    "time": "5:30 PM",
-   "title": "Commute home",
-   "text": "Do I leave early to catch the bus?",
+   "title": "Do I leave early?",
+   "text": "Catch the early bus home, or risk missing it.",
    "options": [
     {
      "id": "yes",
@@ -223,8 +223,8 @@
    "id": "evening",
    "type": "choice",
    "time": "7:30 PM",
-   "title": "The evening",
-   "text": "I'm home. What's the plan?",
+   "title": "What's the plan tonight?",
+   "text": "I'm home.",
    "options": [
     {
      "id": "quiet",

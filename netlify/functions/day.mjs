@@ -91,17 +91,6 @@ export default async (req) => {
     return json({ ok: true });
   }
 
-  if (action === "send" && req.method === "POST") {
-    const p = await db.get(`${game.gid}/p/${clean(body.pid, 40)}`, { type: "json" });
-    if (!p) return json({ error: "unknown player" }, 403);
-    const text = clean(body.text, 280);
-    if (!text) return json({ error: "empty" }, 400);
-    const id = `${String(Date.now()).padStart(14, "0")}-${rid()}`;
-    await db.setJSON(`${game.gid}/m/${id}`, { id, pid: p.pid, name: p.name, text, round: game.round, at: Date.now() });
-    return json({ ok: true });
-  }
-
-  // ---- host ----
   // No host key: the /day/host/ URL is unlisted (noindex) and that's the whole "auth". Take the game down after the party.
 
   if (action === "newGame" && req.method === "POST") {
@@ -120,14 +109,17 @@ export default async (req) => {
   }
 
   if (action === "host") {
-    const players = await listJSON(db, `${game.gid}/p/`);
-    const votes = await listJSON(db, `${game.gid}/v/${game.round}/`);
-    const messages = await listJSON(db, `${game.gid}/m/`);
+    const players = (await db.list({ prefix: `${game.gid}/p/` })).blobs.length;
+    const kind = { draw: "d", rank: "r" }[game.view?.type] || "v";
+    const n = (await db.list({ prefix: `${game.gid}/${kind}/${game.round}/` })).blobs.length; // submissions this round (list only, cheap)
+    // Heavy payloads are only fetched on request, and the host asks only at the reveal.
+    const votes = kind === "v" && (game.phase === "result" || url.searchParams.get("tally")) ? await listJSON(db, `${game.gid}/v/${game.round}/`) : [];
     const tally = {};
     for (const v of votes) tally[v.option] = (tally[v.option] || 0) + 1;
     const drawings = url.searchParams.get("drawings") ? (await listJSON(db, `${game.gid}/d/${game.round}/`)).sort((a, b) => a.at - b.at) : undefined;
     const ranks = url.searchParams.get("ranks") ? (await listJSON(db, `${game.gid}/r/${game.round}/`)).map(r => r.order) : undefined;
-    return json({ game, players, tally, drawings, ranks, votes: votes.length, messages: messages.sort((a, b) => a.at - b.at).slice(-100) });
+    const names = url.searchParams.get("names") ? (await listJSON(db, `${game.gid}/p/`)).map(p => p.name) : undefined;
+    return json({ game, players, n, tally, drawings, ranks, names });
   }
 
   return json({ error: "unknown action" }, 400);
