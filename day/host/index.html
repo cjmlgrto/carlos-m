@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/day/day.css">
 <script src="/day/qrcode.js"></script><script src="/day/sky.js"></script>
 <style>
-/* Presentation screen: big picture left, one clean column right. Sky gradient follows the time of day. */
+/* Presentation screen: plain white, big picture left, one clean column right. Gradient only on the clock page. */
 html,body{height:100%;overflow:hidden}
 body{max-width:none;padding:0}
 #app{height:100%;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:6vw;align-items:center;padding:6vh 6vw;transition:opacity .45s}
@@ -18,7 +18,7 @@ body{max-width:none;padding:0}
 .vis.qr{background:#fff;padding:3.2vh}.vis.qr svg{width:100%;height:auto;display:block}
 .vis.gal{background:transparent;box-shadow:none;overflow:visible;align-items:flex-start;justify-content:flex-start}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(14vw,170px),1fr));gap:1.2vw;width:100%}
-.gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12)}.gallery img{width:100%;display:block}
+.gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.1)}.gallery img{width:100%;display:block}
 .gallery figcaption{font-size:13px;padding:6px 10px;color:#555;font-weight:500}
 .copy{display:flex;flex-direction:column;gap:2.2vh;max-width:640px}
 .kick{font-size:clamp(16px,1.5vw,24px);font-weight:600;color:var(--dim)}
@@ -30,15 +30,16 @@ body{max-width:none;padding:0}
 .o span,.o b{position:relative}.o b{font-weight:600;font-variant-numeric:tabular-nums}
 .o.win{background:var(--fg);color:var(--btnfg)}.o.win .bar{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:.8vw}.chips .o{font-size:clamp(16px,1.6vw,26px);padding:1.2vh 1.3vw}
+.ans{align-self:flex-start;background:var(--fg);color:var(--btnfg);border-radius:22px;padding:2vh 2vw;font-size:clamp(24px,3vw,48px);font-weight:650;letter-spacing:-.02em}
 .outcome{font-size:clamp(18px,1.9vw,30px);line-height:1.35}
 .ladders{display:grid;grid-template-columns:1fr 1fr;gap:2vw}.ladders .caps{margin-bottom:.6vh}
-.ladder{margin-left:1.2em}.ladder li{padding:.3vh 0;font-size:clamp(15px,1.5vw,24px)}
+.ladder{margin-left:1.2em}.ladder li{padding:.5vh 0;font-size:clamp(20px,2.2vw,36px);font-weight:560}
 .ctl{display:flex;align-items:center;gap:1.2vw;margin-top:1.6vh}
 #prog{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
 #stat{font-size:clamp(14px,1.2vw,19px);font-weight:500;color:var(--dim);white-space:nowrap}
 .ctl button{font-size:clamp(15px,1.3vw,20px);padding:1.4vh 1.8vw}
 .names{color:var(--dim);font-size:clamp(14px,1.3vw,20px)}
-#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;opacity:0;pointer-events:none;transition:opacity .45s}
+#ov{background:#fff;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;opacity:0;pointer-events:none;transition:opacity .45s}
 #ov.on{opacity:1}
 #ov svg{width:min(34vh,34vw);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.14))}
 #ov .face{fill:var(--tile)}#ov .tk{stroke:var(--dim);stroke-width:2;stroke-linecap:round}#ov .hd{stroke:var(--fg);stroke-linecap:round;transform-origin:100px 100px}
@@ -74,7 +75,7 @@ async function init() {
   story = await (await fetch("/day/story.json", { cache: "no-store" })).json();
   if (location.search.includes("test")) $("test").classList.remove("hide");
   $("ticks").innerHTML = Array.from({ length: 12 }, (_, i) => `<line class="tk" x1="100" y1="12" x2="100" y2="${i % 3 ? 20 : 26}" transform="rotate(${i * 30} 100 100)"/>`).join("");
-  applySky(390); await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
+  await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
 }
 async function refresh() {
   const v = H && H.game.view, ph = H && H.game.phase;
@@ -97,7 +98,7 @@ function pic(sc, n) {
 window.nextExt = img => { const i = +img.dataset.i + 1;
   if (i < EXT.length) { img.dataset.i = i; img.src = `${img.dataset.b}.${EXT[i]}`; } else { found[img.dataset.b] = null; img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "" })); } };
 
-function ctl(pct, text, label) { return `<div class="ctl"><div id="prog"><i style="width:${pct}%"></i></div><div id="stat">${esc(text)}</div>${label ? `<button id="act">${esc(label)}</button>` : ""}</div>`; }
+function ctl(pct, text, label) { return `<div class="ctl">${label ? `<button id="act">${esc(label)}</button>` : ""}</div>`; }
 const nextLabel = () => idx() >= story.scenes.length - 1 ? "End the day" : "Next";
 const nextFn = () => idx() >= story.scenes.length - 1 ? endGame : () => openScene(idx() + 1);
 const bind = fn => { const a = $("act"); if (a) a.onclick = fn; };
@@ -108,7 +109,6 @@ function draw() {
   drawJump(); botsAct();
   if (key === lastKey) return; lastKey = key;
   const ended = g.phase === "ended", lobby = g.phase === "lobby" || g.phase === "idle";
-  applySky(lobby ? 390 : ended ? 1260 : SKY_MINS(v.time));
   app.classList.toggle("solo", ended);
 
   if (lobby) {
@@ -118,7 +118,7 @@ function draw() {
   if (ended) { app.innerHTML = `<div class="copy"><h1>The end.</h1><p class="sub">Thanks for spending the day with me.</p>${ctl(0, "", "New game")}</div>`; bind(newGame); return; }
 
   const sc = story.scenes[v.index], type = typeOf(sc), n = v.index + 1;
-  const head = `<div class="kick">${esc(fmt(v.time))}</div><h1>${esc(v.title)}</h1><p class="sub">${esc(v.text)}</p>`;
+  const head = `<h1>${esc(v.title)}</h1><p class="sub">${esc(v.text)}</p>`;
 
   if (g.phase === "voting") {
     let body = "";
@@ -130,21 +130,12 @@ function draw() {
     bind(reveal); return;
   }
 
-  // result
+  // result: the question and just the answer
   let left = pic(sc, n), body = "";
-  if (type === "choice" || type === "binary") {
-    const t = H.tally, total = Object.values(t).reduce((a, b) => a + b, 0);
-    body = `<div class="list">${optsOf(sc).map(o => { const c = t[o.id] || 0, pct = total ? Math.round(100 * c / total) : 0;
-      return `<div class="o ${o.id === v.winner ? "win" : ""}"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${pct}%</b></div>`; }).join("")}</div>`;
-  } else if (type === "draw") {
-    left = `<div class="vis gal"><div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}" alt=""><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div></div>`;
-  } else if (type === "rank") {
-    const ranks = H.ranks || [], c = ranks.length, avg = {};
-    sc.cards.forEach(k => avg[k.id] = c ? ranks.reduce((t, o) => t + o.indexOf(k.id) + 1, 0) / c : 0);
-    const sorted = sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]);
-    body = `<div class="ladders"><div><div class="caps dim">The room said</div><ol class="ladder">${sorted.map(k => `<li>${esc(k.label)}</li>`).join("")}</ol></div><div><div class="caps dim">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
-  }
-  app.innerHTML = left + `<div class="copy"><div class="kick">${esc(fmt(v.time))}</div><h1>${esc(v.title)}</h1>${body}<p class="outcome">${esc(v.outcome || "")}</p>${ctl(100, v.tie ? "Tie, picked at random" : "", nextLabel())}</div>`;
+  if (type === "choice" || type === "binary") body = `<div class="ans">${esc(v.winnerLabel)}</div>`;
+  else if (type === "draw") left = `<div class="vis gal"><div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}" alt=""><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div></div>`;
+  else if (type === "rank") body = `<ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`;
+  app.innerHTML = left + `<div class="copy"><h1>${esc(v.title)}</h1>${body}<p class="outcome">${esc(v.outcome || "")}</p>${ctl(100, "", nextLabel())}</div>`;
   bind(nextFn());
 }
 
@@ -154,11 +145,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function clockTo(m0, m1) {
   busy = true; const app = $("app"), ov = $("ov"), hands = [$("hh"), $("mh")];
   app.classList.add("out"); await sleep(450);
-  hands.forEach(h => h.style.transition = "none"); setHands(m0); $("ovt").textContent = fmt(minToStr(m0));
+  hands.forEach(h => h.style.transition = "none"); setHands(m0); applySky(m0, ov); $("ovt").textContent = fmt(minToStr(m0));
   ov.classList.add("on"); await sleep(500);
   const dur = 1900; hands.forEach(h => h.style.transition = `transform ${dur}ms cubic-bezier(.45,.05,.25,1)`); setHands(m1);
   const t0 = performance.now(), tick = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / dur), e = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f); $("ovt").textContent = fmt(minToStr(Math.round(m0 + (m1 - m0) * e))); }, 60);
-  await tweenSky(m0, m1, dur); clearInterval(tick); $("ovt").textContent = fmt(minToStr(m1)); await sleep(450);
+  await tweenSky(m0, m1, dur, ov); clearInterval(tick); $("ovt").textContent = fmt(minToStr(m1)); await sleep(450);
 }
 function minToStr(m) { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; }
 async function clockDone() { busy = false; lastKey = ""; await refresh(); $("ov").classList.remove("on"); $("app").classList.remove("out"); }

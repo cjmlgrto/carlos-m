@@ -247,13 +247,8 @@
     },
     {
      "id": "group",
-     "label": "Out with the group",
-     "outcome": "Jade, Christina, Alex and Laura. Dinner out, or a movie."
-    },
-    {
-     "id": "dog",
-     "label": "Walk a dog",
-     "outcome": "Walking a dog."
+     "label": "Out with Jade, Alex, Laura and Christina",
+     "outcome": "Jade, Alex, Laura and Christina. Dinner out, or a movie."
     },
     {
      "id": "meetup",
