@@ -38,7 +38,6 @@ export default async (req) => {
   if (req.method === "POST") { try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); } }
   const action = url.searchParams.get("action") || body.action;
   const game = (await db.get("game", { type: "json" })) || EMPTY;
-  const isHost = () => !!process.env.HOST_KEY && (body.key || url.searchParams.get("key")) === process.env.HOST_KEY;
 
   // ---- players ----
   if (action === "state") {
@@ -72,6 +71,16 @@ export default async (req) => {
     return json({ ok: true });
   }
 
+  if (action === "draw" && req.method === "POST") {
+    if (game.phase !== "voting" || game.view?.type !== "draw") return json({ error: "not a drawing round" }, 409);
+    const p = await db.get(`${game.gid}/p/${clean(body.pid, 40)}`, { type: "json" });
+    if (!p) return json({ error: "unknown player" }, 403);
+    const img = String(body.img || "");
+    if (!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 250000) return json({ error: "bad image" }, 400);
+    await db.setJSON(`${game.gid}/d/${game.round}/${p.pid}`, { pid: p.pid, name: p.name, img, at: Date.now() });
+    return json({ ok: true });
+  }
+
   if (action === "send" && req.method === "POST") {
     const p = await db.get(`${game.gid}/p/${clean(body.pid, 40)}`, { type: "json" });
     if (!p) return json({ error: "unknown player" }, 403);
@@ -83,10 +92,7 @@ export default async (req) => {
   }
 
   // ---- host ----
-  if (["host", "setView", "newGame"].includes(action)) {
-    if (!process.env.HOST_KEY) return json({ error: "HOST_KEY is not set on the server" }, 500);
-    if (!isHost()) return json({ error: "forbidden" }, 403);
-  }
+  // No host key: the /day/host/ URL is unlisted (noindex) and that's the whole "auth". Take the game down after the party.
 
   if (action === "newGame" && req.method === "POST") {
     const g = { gid: rid(), phase: "lobby", round: 0, view: null };
@@ -109,7 +115,8 @@ export default async (req) => {
     const messages = await listJSON(db, `${game.gid}/m/`);
     const tally = {};
     for (const v of votes) tally[v.option] = (tally[v.option] || 0) + 1;
-    return json({ game, players, tally, votes: votes.length, messages: messages.sort((a, b) => a.at - b.at).slice(-100) });
+    const drawings = url.searchParams.get("drawings") ? (await listJSON(db, `${game.gid}/d/${game.round}/`)).sort((a, b) => a.at - b.at) : undefined;
+    return json({ game, players, tally, drawings, votes: votes.length, messages: messages.sort((a, b) => a.at - b.at).slice(-100) });
   }
 
   return json({ error: "unknown action" }, 400);

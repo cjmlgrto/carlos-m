@@ -4,10 +4,8 @@
 <meta name="robots" content="noindex"><title>Host · A Day in SF</title>
 <link rel="stylesheet" href="/day/day.css">
 <script src="/day/qrcode.js"></script>
-<style>body{max-width:900px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+<style>body{max-width:900px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}.gallery img{width:100%;border-radius:10px;background:#fff;display:block}.gallery figcaption{font-size:13px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
 </head><body>
-<section id="auth" class="hide"><h1>Host</h1><div class="card"><input id="key" type="password" placeholder="Host key"><div class="row"><button id="keygo">Continue</button></div><p id="autherr" class="dim"></p></div></section>
-
 <section id="main" class="hide">
   <div class="row"><h1 style="flex:1">A Day in SF</h1><button id="new" class="secondary">New game</button></div>
   <div class="cols">
@@ -25,18 +23,23 @@
 <script>
 const API = "/api/day", $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let key = localStorage.getItem("day.hostkey") || "", story = null, H = null;
-const call = (action, data) => fetch(API + (data ? "" : `?action=${action}&key=${encodeURIComponent(key)}`), data ? { method: "POST", body: JSON.stringify({ action, key, ...data }) } : { cache: "no-store" }).then(r => r.json());
+let story = null, H = null;
+const call = (action, data, extra = "") => fetch(API + (data ? "" : `?action=${action}${extra}`), data ? { method: "POST", body: JSON.stringify({ action, ...data }) } : { cache: "no-store" }).then(r => r.json());
 
 async function init() {
   story = await (await fetch("/day/story.json", { cache: "no-store" })).json();
   await refresh(); setInterval(refresh, 1500);
 }
+let booting = false;
 async function refresh() {
-  const r = await call("host");
-  if (r.error) { $("auth").classList.remove("hide"); $("main").classList.add("hide"); $("autherr").textContent = key ? r.error : ""; return; }
-  $("auth").classList.add("hide"); $("main").classList.remove("hide"); H = r; draw();
+  const r = await call("host", null, (H && ["voting", "result"].includes(H.game.phase) && H.game.view && H.game.view.type === "draw") ? "&drawings=1" : "");
+  if (r.error) return;
+  if (r.game.gid === "none" && !booting) { booting = true; await call("newGame", {}); booting = false; return refresh(); }
+  $("main").classList.remove("hide"); H = r; draw();
 }
+const YESNO = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
+const optsOf = sc => sc.options || YESNO;
+const typeOf = sc => sc.type || "choice";
 const idx = () => (H.game.view && H.game.view.index != null) ? H.game.view.index : -1;
 
 function draw() {
@@ -58,14 +61,22 @@ function draw() {
     act.textContent = "Start the day"; act.onclick = () => openScene(0);
   } else if (g.phase === "voting") {
     const total = H.votes || 0;
-    $("scene").innerHTML = `<p class="time">${esc(scene.time)} · scene ${idx() + 1}/${story.scenes.length}</p><h2>${esc(scene.title)}</h2><p>${esc(scene.text)}</p>` +
-      scene.options.map(o => { const n = H.tally[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
+    const head = `<p class="time">${esc(scene.time)} · scene ${idx() + 1}/${story.scenes.length}</p><h2>${esc(scene.title)}</h2><p>${esc(scene.text)}</p>`;
+    if (typeOf(scene) === "draw") {
+      const ds = H.drawings || [];
+      $("scene").innerHTML = head + `<div class="gallery">${ds.map(d => `<figure><img src="${d.img}"><figcaption class="dim">${esc(d.name)}</figcaption></figure>`).join("")}</div><p class="dim">${ds.length} of ${H.players.length} drawn</p>`;
+      act.textContent = "Close drawing"; act.onclick = closeDraw; return;
+    }
+    $("scene").innerHTML = head +
+      optsOf(scene).map(o => { const n = H.tally[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
         return `<div class="opt"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)} <b>${n}</b></span></div>`; }).join("") +
       `<p class="dim">${total} of ${H.players.length} voted</p>`;
     act.textContent = "Close vote"; act.onclick = closeVote;
   } else if (g.phase === "result") {
     const v = g.view;
-    $("scene").innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2><p class="dim">Winner: <b>${esc(v.winnerLabel)}</b>${v.tie ? " (tie, picked at random)" : ""}</p><p>${esc(v.outcome)}</p>`;
+    $("scene").innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2>` + (v.type === "draw"
+      ? `<div class="gallery">${(H.drawings || v.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption class="dim">${esc(d.name)}</figcaption></figure>`).join("")}</div>`
+      : `<p class="dim">Winner: <b>${esc(v.winnerLabel)}</b>${v.tie ? " (tie, picked at random)" : ""}</p>`) + `<p>${esc(v.outcome)}</p>`;
     const last = idx() >= story.scenes.length - 1;
     act.textContent = last ? "End the day" : "Next scene"; act.onclick = last ? endGame : () => openScene(idx() + 1);
   } else {
@@ -76,21 +87,26 @@ function draw() {
 const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); refresh(); } };
 async function openScene(i) {
   const s = story.scenes[i];
-  await call("setView", { phase: "voting", newRound: true, view: { index: i, time: s.time, title: s.title, text: s.text, options: s.options.map(o => ({ id: o.id, label: o.label })) } });
+  const type = typeOf(s);
+  await call("setView", { phase: "voting", newRound: true, view: { index: i, type, time: s.time, title: s.title, text: s.text, options: type === "draw" ? [] : optsOf(s).map(o => ({ id: o.id, label: o.label })) } });
   refresh();
 }
 async function closeVote() {
   const s = story.scenes[idx()], t = H.tally;
-  const max = Math.max(0, ...s.options.map(o => t[o.id] || 0));
-  const top = s.options.filter(o => (t[o.id] || 0) === max);
+  const max = Math.max(0, ...optsOf(s).map(o => t[o.id] || 0));
+  const top = optsOf(s).filter(o => (t[o.id] || 0) === max);
   const win = top[Math.floor(Math.random() * top.length)];
   await call("setView", { phase: "result", view: { ...H.game.view, winner: win.id, winnerLabel: win.label, outcome: win.outcome, tie: top.length > 1, tally: t } });
+  refresh();
+}
+async function closeDraw() {
+  const s = story.scenes[idx()];
+  await call("setView", { phase: "result", view: { ...H.game.view, outcome: s.outcome || "" } });
   refresh();
 }
 const endGame = async () => { await call("setView", { phase: "ended" }); refresh(); };
 
 $("new").onclick = newGame;
-$("keygo").onclick = () => { key = $("key").value; localStorage.setItem("day.hostkey", key); refresh(); };
 init();
 </script>
 </body></html>
