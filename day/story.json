@@ -1,0 +1,29 @@
+{
+  "title": "A Day in SF",
+  "scenes": [
+    { "id": "s1", "time": "7:00 AM", "title": "Alarm goes off", "text": "Placeholder: the morning starts.",
+      "options": [
+        { "id": "a", "label": "Get up and run", "outcome": "Placeholder outcome A." },
+        { "id": "b", "label": "Snooze", "outcome": "Placeholder outcome B." } ] },
+    { "id": "s2", "time": "8:15 AM", "title": "The commute", "text": "Placeholder: heading to Apple Park.",
+      "options": [
+        { "id": "a", "label": "Shuttle", "outcome": "Placeholder outcome A." },
+        { "id": "b", "label": "Drive", "outcome": "Placeholder outcome B." } ] },
+    { "id": "s3", "time": "9:30 AM", "title": "Meetings", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s4", "time": "11:00 AM", "title": "Deep work", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s5", "time": "12:30 PM", "title": "Lunch", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s6", "time": "2:00 PM", "title": "Stakeholder presentation", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s7", "time": "4:30 PM", "title": "Something is due", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s8", "time": "6:00 PM", "title": "Commute home", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s9", "time": "8:00 PM", "title": "Friends", "text": "Placeholder.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] },
+    { "id": "s10", "time": "11:00 PM", "title": "Winding down", "text": "Placeholder: preparing for tomorrow.", "options": [
+        { "id": "a", "label": "Option A", "outcome": "Outcome A." }, { "id": "b", "label": "Option B", "outcome": "Outcome B." } ] }
+  ]
+}

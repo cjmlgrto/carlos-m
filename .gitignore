@@ -6,3 +6,5 @@ dist/
 dist.zip
 
 .env
+node_modules/
+.netlify/

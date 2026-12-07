@@ -1,0 +1,23 @@
+/* Bare-bones styling for the /day game. Real styling comes after content + photos. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--fg:light-dark(#1d1d1f,#f5f5f7);--dim:light-dark(#6e6e73,#98989d);--line:light-dark(#e4e4e7,#2a2a2c);--tile:light-dark(#f5f5f7,#1c1c1e);--accent:#0a84ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.45 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:24px 20px 60px;max-width:640px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-size:24px;margin:4px 0 8px}
+.dim{color:var(--dim)}
+.time{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.card{background:var(--tile);border-radius:14px;padding:16px;margin:16px 0}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+button{padding:12px 16px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+button.secondary{background:var(--tile);color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.4}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;background:var(--tile);color:var(--fg);border:2px solid transparent;position:relative;overflow:hidden}
+.opt.picked{border-color:var(--accent)}
+.opt .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.2;transition:width .3s}
+.opt span{position:relative}
+.row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.msg{padding:8px 0;border-top:1px solid var(--line)}
+.msg b{font-weight:600}
+.hide{display:none!important}
+#qr svg{width:min(60vw,280px);height:auto;background:#fff;padding:12px;border-radius:12px}
