@@ -1,25 +1,24 @@
-/* Bare-bones styling for the /day game. Real styling comes after content + photos. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--fg:light-dark(#1d1d1f,#f5f5f7);--dim:light-dark(#6e6e73,#98989d);--line:light-dark(#e4e4e7,#2a2a2c);--tile:light-dark(#f5f5f7,#1c1c1e);--accent:#0a84ff}
+/* A Day in SF: editorial style. Headlines in Newsreader (serif), everything else in Inter. Both OFL, self-hosted. */
+@font-face{font-family:NR;src:url(/day/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:IN;src:url(/day/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--fg:#2b2b2b;--dim:#8a8a8a;--line:#d9d9d9;--tile:#f5f3ee;--accent:#2a45c4;--serif:NR,'Newsreader',Georgia,serif;--sans:IN,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:17px/1.45 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:24px 20px 60px;max-width:640px;margin:0 auto}
-h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin-bottom:6px}
-h2{font-size:24px;margin:4px 0 8px}
+body{background:var(--bg);color:var(--fg);font:400 17px/1.4 var(--sans);padding:28px 22px 60px;max-width:520px;margin:0 auto;text-align:center;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--serif);font-weight:430;letter-spacing:-.012em;line-height:1.03}
+h1{font-size:clamp(44px,13vw,64px)}
+h2{font-size:clamp(38px,11vw,52px);margin:8px 0 14px}
+.caps{font-weight:500;font-size:12px;line-height:1.5;text-transform:uppercase;letter-spacing:.08em}
 .dim{color:var(--dim)}
-.time{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.card{background:var(--tile);border-radius:14px;padding:16px;margin:16px 0}
+.card{margin:20px 0}
 input,textarea,button{font:inherit;color:inherit}
-input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
-button{padding:12px 16px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
-button.secondary{background:var(--tile);color:var(--fg);border:1px solid var(--line)}
-button:disabled{opacity:.4}
-.opt{display:block;width:100%;text-align:left;margin:10px 0;background:var(--tile);color:var(--fg);border:2px solid transparent;position:relative;overflow:hidden}
-.opt.picked{border-color:var(--accent)}
-.opt .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.2;transition:width .3s}
-.opt span{position:relative}
-.row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
-.msg{padding:8px 0;border-top:1px solid var(--line)}
-.msg b{font-weight:600}
+input{width:100%;padding:14px 16px;border-radius:999px;border:1px solid var(--fg);background:var(--bg);text-align:center;font-size:18px}
+button{padding:13px 26px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:#fff;font-size:16px;font-weight:500;cursor:pointer}
+button.secondary{background:var(--bg);color:var(--fg);border-color:var(--line)}
+button:disabled{opacity:.3}
+.opt{display:block;width:100%;margin:10px 0;padding:14px 18px;background:var(--bg);color:var(--fg);border:1px solid var(--fg);font-size:18px;font-weight:500}
+.opt.picked{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;justify-content:center}
 .hide{display:none!important}
-#qr svg{width:min(60vw,280px);height:auto;background:#fff;padding:12px;border-radius:12px}
-.rk{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:12px;padding:8px 10px;margin:8px 0}.rk span{flex:1}.rk b{width:20px;color:var(--dim)}.rk button{padding:8px 14px}
-.ladder{margin:12px 0 12px 22px}.ladder li{padding:4px 0;font-size:19px}
+.rk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 18px;margin:8px 0;text-align:left}.rk span{flex:1;font-size:17px;font-weight:500}.rk b{font-weight:500;font-size:12px;color:var(--dim);width:14px}.rk button{padding:8px 14px;font-size:16px}
+.ladder{margin:12px 0 12px 22px;text-align:left}.ladder li{padding:4px 0;font-size:17px}
+#qr svg{display:block;width:100%;height:auto;padding:0}

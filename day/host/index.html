@@ -2,43 +2,46 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>A Day in SF</title>
-<link rel="stylesheet" href="/day/day.css">
+<link rel="preload" href="/day/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/day/day.css">
 <script src="/day/qrcode.js"></script>
 <style>
-/* Presentation screen. Bare-bones for now; real styling comes with the photos. */
+/* Editorial presentation screen. Centered serif headline, optional picture, tracked caps. */
 html,body{height:100%}
-body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden}
-#app{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 6vw;min-height:0;overflow:auto}
-.big{font-size:clamp(40px,7vw,110px);line-height:1.04;letter-spacing:-.03em;font-weight:700}
-.sub{font-size:clamp(20px,2.4vw,36px);color:var(--dim);margin-top:1.2vh}
-.kicker{font-size:clamp(14px,1.4vw,22px);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:1.5vh}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.6vw;margin-top:4vh}
-.o{position:relative;overflow:hidden;background:var(--tile);border-radius:20px;padding:2.4vh 1.8vw;font-size:clamp(22px,2.6vw,42px);font-weight:600;border:3px solid transparent}
-.o .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.22;transition:width .6s}
-.o span,.o b{position:relative}.o b{float:right}
-.o.win{border-color:var(--accent)}
-.outcome{margin-top:4vh;font-size:clamp(22px,2.8vw,44px);line-height:1.25;max-width:26em}
-.lobby{display:flex;gap:6vw;align-items:center;flex-wrap:wrap}
-#qr svg,#qrs svg{display:block;width:100%;height:auto;background:#fff;padding:12px;border-radius:16px}
-.lobby .qrbox{width:min(40vh,40vw,420px)}
-.names{margin-top:2vh;font-size:clamp(16px,1.6vw,24px);color:var(--dim);max-width:30em}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(22vw,220px),1fr));gap:1.2vw;margin-top:3vh}
-.gallery img{width:100%;border-radius:14px;background:#fff;display:block}.gallery figcaption{font-size:16px;color:var(--dim)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:3vh}
-.ladder{margin:1vh 0 0 1.4em}.ladder li{padding:.4vh 0;font-size:clamp(18px,2vw,30px)}
-.cards{display:flex;flex-wrap:wrap;gap:1vw;margin-top:4vh}.cards .o{font-size:clamp(20px,2.2vw,34px)}
-#bar{display:flex;align-items:center;gap:20px;padding:14px 6vw;border-top:1px solid var(--line)}
-#prog{flex:1;height:10px;background:var(--tile);border-radius:6px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
-#stat{font-size:clamp(16px,1.6vw,24px);min-width:11em}
-#bar button{font-size:clamp(16px,1.6vw,24px);padding:14px 26px}
-#qrs{position:fixed;right:20px;top:20px;width:96px}
-#corner{position:fixed;left:14px;bottom:70px;font-size:12px;opacity:.5}#corner a{color:inherit}
-#test{position:fixed;right:10px;bottom:70px;width:340px;max-height:60vh;overflow:auto;box-shadow:0 8px 30px #0005}
+body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:center}
+#app{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 9vw;min-height:0;overflow:auto;gap:2.4vh}
+.big{font-size:clamp(44px,7.6vw,128px);line-height:1;letter-spacing:-.015em;font-weight:430;max-width:14em}
+.pic{height:min(30vh,34vw);aspect-ratio:1;object-fit:cover;display:block}
+.sub{font-size:clamp(17px,1.8vw,28px);color:var(--dim);max-width:30em;line-height:1.25}
+.caps{font-weight:500;font-size:clamp(12px,1.05vw,16px);line-height:1.5;text-transform:uppercase;letter-spacing:.1em}
+.opts{display:flex;flex-wrap:wrap;gap:1.2vw;justify-content:center;margin-top:1vh}
+.o{position:relative;overflow:hidden;border:1px solid var(--fg);border-radius:999px;padding:1.3vh 2.2vw;font-size:clamp(18px,2.1vw,34px);font-weight:500}
+.o .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.18;transition:width .6s}
+.o span,.o b{position:relative}.o b{margin-left:.7em;font-size:.7em;font-weight:600}
+.o.win{background:var(--fg);color:#fff}.o.win .bar{display:none}
+.outcome{font-size:clamp(18px,2.1vw,32px);line-height:1.35;max-width:30em}
+.qrbox{width:min(34vh,34vw,360px)}
+#qr svg,#qrs svg{display:block;width:100%;height:auto}
+.names{color:var(--dim);font-size:clamp(16px,1.5vw,24px);max-width:34em}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20vw,200px),1fr));gap:1.2vw;width:100%;max-width:1100px}
+.gallery img{width:100%;background:#fff;display:block;border:1px solid var(--line)}.gallery figcaption{margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5vw;text-align:left}
+.two .ladder{margin-left:1.2em}.two .ladder li{font-size:clamp(18px,2vw,30px)}
+.cards{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center}.cards .o{font-size:clamp(16px,1.8vw,28px)}
+.side{position:fixed;top:50%;writing-mode:vertical-rl;white-space:nowrap;transform:translateY(-50%)}
+#sl{left:2.2vw;transform:translateY(-50%) rotate(180deg)}#sr{right:2.2vw}
+#bar{display:flex;align-items:center;gap:20px;padding:14px 9vw 20px}
+#prog{flex:1;height:2px;background:var(--line)}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
+#stat{min-width:15em;text-align:left}
+#bar button{font-size:clamp(14px,1.3vw,18px);padding:12px 26px;font-weight:500}
+#qrs{position:fixed;right:5vw;top:3vh;width:84px}
+#corner{position:fixed;left:14px;bottom:6px;font-size:11px;opacity:.45}#corner a{color:inherit}
+#test{position:fixed;right:10px;bottom:70px;width:340px;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:12px;text-align:left;z-index:9}
 </style>
 </head><body>
 <main id="app"></main>
+<div class="side caps dim" id="sl"></div><div class="side caps dim" id="sr"></div>
 <div id="qrs" class="hide"></div>
-<footer id="bar"><div id="prog"><i></i></div><div id="stat"></div><button id="act" class="hide"></button></footer>
+<footer id="bar"><div id="prog"><i></i></div><div id="stat" class="caps"></div><button id="act" class="hide"></button></footer>
 <div id="corner"><a href="#" id="new">New game</a> · <a href="?test">test tools</a></div>
 <details class="card hide" id="test" open><summary><b>Test tools</b></summary>
   <p class="dim">Jump to scene</p><div class="row" id="jump"></div>
@@ -74,6 +77,7 @@ async function refresh() {
   H = r; draw();
 }
 
+const side = t => { $("sl").textContent = t; $("sr").textContent = t; };
 function setBar(pct, text, label, fn) {
   $("prog").firstElementChild.style.width = pct + "%"; $("stat").textContent = text;
   const a = $("act"); a.classList.toggle("hide", !label); a.textContent = label || ""; a.onclick = fn;
@@ -91,22 +95,25 @@ function draw() {
   const app = $("app");
 
   if (g.phase === "lobby" || g.phase === "idle") {
-    app.innerHTML = `<div class="lobby"><div class="qrbox" id="qr">${qrSVG(8)}</div><div><div class="kicker">Scan to join</div><div class="big">A Day in SF</div><p class="sub">${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p></div></div>`;
+    side("A Day in SF / Live");
+    app.innerHTML = `<h1 class="big">A Day in SF</h1><div class="qrbox" id="qr">${qrSVG(8)}</div><p class="caps">Scan to join &nbsp;·&nbsp; ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg);font-weight:500">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>`;
     setBar(0, "", "Start the day →", () => openScene(0)); return;
   }
-  if (g.phase === "ended") { app.innerHTML = `<div class="big">The end.</div><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
+  if (g.phase === "ended") { side("A Day in SF / The End"); app.innerHTML = `<h1 class="big">The end.</h1><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
 
-  const head = `<div class="kicker">${esc(v.time)} · ${v.index + 1} of ${story.scenes.length}</div><div class="big">${esc(v.title)}</div><p class="sub">${esc(v.text)}</p>`;
+  side(`A Day in SF / Chapter ${String(v.index + 1).padStart(2, "0")}`);
+  const pic = sc.image ? `<img class="pic" src="${esc(sc.image)}" alt="">` : "";
+  const head = `<h1 class="big">${esc(v.title)}</h1>${pic}<p class="sub">${esc(v.text)}</p>`;
   const type = typeOf(sc);
 
   if (g.phase === "voting") {
     let body = "";
     if (type === "choice" || type === "binary") body = `<div class="opts">${optsOf(sc).map(o => `<div class="o"><span>${esc(o.label)}</span></div>`).join("")}</div>`;
     if (type === "rank") body = `<div class="cards">${sc.cards.map(c => `<div class="o">${esc(c.label)}</div>`).join("")}</div>`;
-    if (type === "draw") body = `<p class="outcome dim">Drawing on their phones…</p>`;
+    if (type === "draw") body = `<p class="caps dim">Drawing on their phones…</p>`;
     app.innerHTML = head + body;
     const pct = members ? Math.round(100 * H.n / members) : 0, all = members > 0 && H.n >= members;
-    setBar(pct, `${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
+    setBar(pct, `${v.time} · ${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
     return;
   }
 
@@ -117,15 +124,15 @@ function draw() {
     body = `<div class="opts">${optsOf(sc).map(o => { const n = t[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
       return `<div class="o ${o.id === v.winner ? "win" : ""}"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${n}</b></div>`; }).join("")}</div>`;
   } else if (type === "draw") {
-    body = `<div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div>`;
+    body = `<div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption class="caps dim">${esc(d.name)}</figcaption></figure>`).join("")}</div>`;
   } else if (type === "rank") {
     const ranks = H.ranks || [], n = ranks.length, avg = {};
     sc.cards.forEach(c => avg[c.id] = n ? ranks.reduce((t, o) => t + o.indexOf(c.id) + 1, 0) / n : 0);
     const sorted = sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]);
-    body = `<div class="two"><div><div class="kicker">The room said</div><ol class="ladder">${sorted.map(c => `<li>${esc(c.label)}</li>`).join("")}</ol></div><div><div class="kicker">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
+    body = `<div class="two"><div><div class="caps dim">The room said</div><ol class="ladder">${sorted.map(c => `<li>${esc(c.label)}</li>`).join("")}</ol></div><div><div class="caps dim">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
   }
   app.innerHTML = head.replace(/<p class="sub">.*?<\/p>/, "") + body + `<p class="outcome">${esc(v.outcome || "")}</p>`;
-  setBar(100, v.tie ? "Tie, picked at random" : "", nextLabel(), nextFn());
+  setBar(100, v.time + (v.tie ? " · Tie, picked at random" : ""), nextLabel(), nextFn());
 }
 
 const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); lastKey = ""; refresh(); } };
