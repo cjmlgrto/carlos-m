@@ -41,15 +41,14 @@ export default async (req) => {
 
   // ---- players ----
   if (action === "state") {
-    const players = (await db.list({ prefix: `${game.gid}/p/` })).blobs.length;
+    // Hot path (every player, every ~2s): one read of the game record, plus one vote read only while voting.
     const pid = url.searchParams.get("pid");
-    let me = null, voted = null;
-    if (pid) {
-      me = await db.get(`${game.gid}/p/${pid}`, { type: "json" });
-      const v = await db.get(`${game.gid}/v/${game.round}/${pid}`, { type: "json" });
+    let voted = null;
+    if (pid && game.phase === "voting" && game.view?.type !== "draw") {
+      const v = await db.get(`${game.gid}/v/${game.round}/${clean(pid, 40)}`, { type: "json" });
       voted = v ? v.option : null;
     }
-    return json({ gid: game.gid, phase: game.phase, round: game.round, view: game.view, players, known: !!me, name: me?.name ?? null, voted });
+    return json({ gid: game.gid, phase: game.phase, round: game.round, view: game.view, voted });
   }
 
   if (action === "join" && req.method === "POST") {

@@ -30,9 +30,10 @@ const post = (action, data) => fetch(API, { method: "POST", body: JSON.stringify
 let lastKey = "";
 
 async function tick() {
+  if (document.hidden) return;
   let s;
   try { s = await (await fetch(`${API}?action=state${me ? `&pid=${me.pid}` : ""}`, { cache: "no-store" })).json(); } catch { return; }
-  if (me && (me.gid !== s.gid || !s.known)) { me = null; localStorage.removeItem("day.me"); }
+  if (me && me.gid !== s.gid) { me = null; localStorage.removeItem("day.me"); }
   $("join").classList.toggle("hide", !!me);
   $("play").classList.toggle("hide", !me);
   if (!me) return;
@@ -45,7 +46,7 @@ function render(s) {
   if (key === lastKey) return; lastKey = key;
   const st = $("stage");
   if (s.phase === "lobby" || s.phase === "idle") {
-    st.innerHTML = `<h2>You're in.</h2><p class="dim">Waiting for Carlos to start… ${s.players} playing.</p>`;
+    st.innerHTML = `<h2>You're in.</h2><p class="dim">Waiting for Carlos to start…</p>`;
   } else if (s.phase === "voting" && v && v.type === "draw") {
     drawUI(st, v, s.round);
   } else if (s.phase === "voting" && v) {
@@ -93,6 +94,8 @@ $("send").onclick = async () => {
   $("sent").textContent = r.ok ? "Sent." : (r.error || "Failed"); if (r.ok) $("text").value = "";
   setTimeout(() => $("sent").textContent = "", 2000);
 };
-tick(); setInterval(tick, 1500);
+const auto = new URLSearchParams(location.search).get("name"); // ?name=Preview auto-joins (used by the host's phone preview)
+if (auto && !me) { (async function tryJoin() { const r = await post("join", { name: auto }); if (r.pid) { me = { pid: r.pid, name: r.name, gid: r.gid }; localStorage.setItem("day.me", JSON.stringify(me)); tick(); } else setTimeout(tryJoin, 2000); })(); }
+tick(); setInterval(tick, 2000);
 </script>
 </body></html>

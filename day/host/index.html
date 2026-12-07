@@ -14,6 +14,12 @@
       <div class="card"><p class="dim">From the room</p><div id="inbox"></div></div>
     </div>
     <div>
+      <details class="card" id="test" open><summary><b>Test tools</b></summary>
+        <p class="dim">Jump to scene</p><div class="row" id="jump"></div>
+        <div class="row"><button id="bots" class="secondary">+ 5 bot players</button><button id="preview" class="secondary">Phone preview</button><a href="/day/" target="_blank" rel="noopener"><button class="secondary" type="button">Player in new window</button></a></div>
+        <p class="dim" id="botmsg">Bots auto-vote and draw each scene, so you can test alone.</p>
+        <iframe id="pv" class="hide" style="width:100%;max-width:390px;height:640px;border:1px solid var(--line);border-radius:18px;background:var(--bg)"></iframe>
+      </details>
       <div class="card" id="scene"></div>
       <div class="row"><button id="act"></button><button id="skip" class="secondary hide">Skip vote</button></div>
       <p class="dim" id="status"></p>
@@ -49,6 +55,7 @@ function draw() {
     $("joinurl").textContent = url;
     const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag(6, 0);
   }
+  drawJump(); botsAct();
   $("count").textContent = H.players.length;
   $("names").textContent = H.players.map(p => p.name).join(", ");
   $("inbox").innerHTML = H.messages.slice().reverse().map(m => `<div class="msg"><b>${esc(m.name)}</b> ${esc(m.text)}</div>`).join("") || `<p class="dim">Nothing yet.</p>`;
@@ -105,6 +112,34 @@ async function closeDraw() {
   refresh();
 }
 const endGame = async () => { await call("setView", { phase: "ended" }); refresh(); };
+
+// ---- test tools ----
+let bots = [], botRound = null;
+const post = (action, data) => fetch(API, { method: "POST", body: JSON.stringify({ action, ...data }) }).then(r => r.json());
+$("bots").onclick = async () => {
+  const names = ["Bot Ava", "Bot Ben", "Bot Cy", "Bot Dee", "Bot Eli", "Bot Fay", "Bot Gus", "Bot Hal"];
+  for (let i = 0; i < 5; i++) { const r = await post("join", { name: names[bots.length % names.length] }); if (r.pid) bots.push(r); }
+  $("botmsg").textContent = `${bots.length} bots in. They act on each new scene.`; botRound = null; refresh();
+};
+function doodle(seed) {
+  const c = document.createElement("canvas"); c.width = c.height = 320; const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 320, 320); g.lineWidth = 6; g.lineCap = "round"; g.strokeStyle = `hsl(${seed * 67 % 360} 70% 40%)`;
+  g.beginPath(); g.moveTo(40 + seed * 9 % 60, 260);
+  for (let i = 0; i < 6; i++) g.lineTo(40 + Math.random() * 240, 40 + Math.random() * 240);
+  g.stroke(); return c.toDataURL("image/jpeg", 0.6);
+}
+function botsAct() {
+  const g = H.game; if (!bots.length || g.phase !== "voting" || botRound === g.round) return; botRound = g.round;
+  bots.forEach((b, i) => setTimeout(() => {
+    if (g.view.type === "draw") post("draw", { pid: b.pid, img: doodle(i + g.round) });
+    else post("vote", { pid: b.pid, option: g.view.options[Math.floor(Math.random() * g.view.options.length)].id });
+  }, 600 + i * 700));
+}
+$("preview").onclick = () => { const f = $("pv"); f.classList.toggle("hide"); if (!f.src) f.src = "/day/?name=Preview"; };
+function drawJump() {
+  const j = $("jump"); if (j.children.length === story.scenes.length) return;
+  j.innerHTML = ""; story.scenes.forEach((sc, i) => { const b = document.createElement("button"); b.className = "secondary"; b.textContent = i + 1; b.title = sc.title; b.onclick = () => openScene(i); j.appendChild(b); });
+}
 
 $("new").onclick = newGame;
 init();
