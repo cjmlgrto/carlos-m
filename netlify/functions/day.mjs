@@ -101,7 +101,7 @@ export default async (req) => {
 
   if (action === "setView" && req.method === "POST") {
     // phase: lobby | voting | result | ended. Bump round whenever a new vote opens.
-    const phase = ["lobby", "voting", "result", "ended"].includes(body.phase) ? body.phase : game.phase;
+    const phase = ["lobby", "voting", "votes", "result", "ended"].includes(body.phase) ? body.phase : game.phase;
     const round = phase === "voting" && body.newRound ? game.round + 1 : game.round;
     const g = { ...game, phase, round, view: body.view ?? game.view };
     await db.setJSON("game", g);
@@ -113,7 +113,7 @@ export default async (req) => {
     const kind = { draw: "d", rank: "r" }[game.view?.type] || "v";
     const n = (await db.list({ prefix: `${game.gid}/${kind}/${game.round}/` })).blobs.length; // submissions this round (list only, cheap)
     // Heavy payloads are only fetched on request, and the host asks only at the reveal.
-    const votes = kind === "v" && (game.phase === "result" || url.searchParams.get("tally")) ? await listJSON(db, `${game.gid}/v/${game.round}/`) : [];
+    const votes = kind === "v" && (game.phase === "result" || game.phase === "votes" || url.searchParams.get("tally")) ? await listJSON(db, `${game.gid}/v/${game.round}/`) : [];
     const tally = {};
     for (const v of votes) tally[v.option] = (tally[v.option] || 0) + 1;
     const drawings = url.searchParams.get("drawings") ? (await listJSON(db, `${game.gid}/d/${game.round}/`)).sort((a, b) => a.at - b.at) : undefined;

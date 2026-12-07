@@ -49,7 +49,7 @@ function render(s) {
       v.options.map(o => `<button class="opt ${s.voted === o.id ? "picked" : ""}" data-id="${o.id}"><span>${esc(o.label)}</span></button>`).join("") +
       ``;
     st.querySelectorAll(".opt").forEach(b => b.onclick = async () => { await post("vote", { pid: me.pid, option: b.dataset.id }); lastKey = ""; tick(); });
-  } else if (s.phase === "result" && v) {
+  } else if ((s.phase === "result" || s.phase === "votes") && v) {
     st.innerHTML = `<h2>${esc(v.title)}</h2><p class="dim">Look up at the screen.</p>`;
   } else if (s.phase === "ended") {
     st.innerHTML = `<h2>The end.</h2><p class="dim">Thanks for spending the day with me.</p>`;
@@ -61,7 +61,7 @@ function rankUI(st, v) {
   let order = v.cards.map(c => c.id).sort(() => Math.random() - .5);
   const label = Object.fromEntries(v.cards.map(c => [c.id, c.label]));
   const paint = () => {
-    st.innerHTML = `<h2>${esc(v.title)}</h2><p class="dim">${esc(v.text)} Top = most senior.</p>` +
+    st.innerHTML = `<h2>${esc(v.title)}</h2><p class="dim">Top = most senior.</p>` +
       order.map((id, i) => `<div class="rk"><b>${i + 1}</b><span>${esc(label[id])}</span><button class="secondary" data-i="${i}" data-d="-1" ${i ? "" : "disabled"}>↑</button><button class="secondary" data-i="${i}" data-d="1" ${i < order.length - 1 ? "" : "disabled"}>↓</button></div>`).join("") +
       `<div class="row"><button id="rsend">Lock in</button><span id="rmsg" class="dim"></span></div>`;
     st.querySelectorAll(".rk button").forEach(b => b.onclick = () => { const i = +b.dataset.i, j = i + +b.dataset.d; [order[i], order[j]] = [order[j], order[i]]; paint(); });
@@ -72,7 +72,7 @@ function rankUI(st, v) {
 
 // Drawing round: finger-drawing canvas, sent to the host as a small JPEG.
 function drawUI(st, v) {
-  st.innerHTML = `<h2>${esc(v.title)}</h2><p class="dim">${esc(v.text)}</p>
+  st.innerHTML = `<h2>${esc(v.title)}</h2>
     <canvas id="pad" width="600" height="600" style="width:100%;max-width:420px;aspect-ratio:1;background:#fff;border-radius:14px;touch-action:none;display:block"></canvas>
     <div class="row"><button id="dsend">Send drawing</button><button id="dclear" class="secondary">Clear</button><span id="dmsg" class="dim"></span></div>`;
   const c = $("pad"), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 600);

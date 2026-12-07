@@ -9,14 +9,23 @@
 /* Presentation screen: plain white, big picture left, one clean column right. Gradient only on the clock page. */
 html,body{height:100%;overflow:hidden}
 body{max-width:none;padding:0}
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:6vw;align-items:center;padding:6vh 6vw;transition:opacity .45s}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:3vw;align-items:center;padding:0 6vw 0 0;transition:opacity .45s}
 #app.out{opacity:0}
-#app.solo{grid-template-columns:1fr;text-align:center;justify-items:center}
-.vis{justify-self:end;width:min(80vh,46vw);aspect-ratio:1;border-radius:34px;overflow:hidden;background:var(--tile);box-shadow:var(--shadow);position:relative;display:flex;align-items:center;justify-content:center}
+#app.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3vh 8vw;gap:2.2vh}
+#app.center .copy{align-items:center;max-width:960px;width:100%}
+#app.center .list{width:min(760px,100%)}
+#app.center .o{justify-content:center}#app.center .o.cnt{justify-content:space-between}
+#app.center h1{font-size:clamp(40px,5vw,84px)}
+.vis.sq{justify-self:center;width:min(46vh,54vw);height:min(46vh,54vw);flex:none}
+.center .ans{align-self:center}.center .ladder{text-align:center;list-style-position:inside;margin:0}
+.center .gallery{max-width:1000px}.center .vis.gal{padding:0;height:auto;width:100%;justify-content:center}
+#app.solo{padding:0;grid-template-columns:1fr;text-align:center;justify-items:center}
+.vis{justify-self:stretch;width:100%;height:100vh;overflow:hidden;background:var(--tile);position:relative;display:flex;align-items:center;justify-content:center}
+.vis.m{-webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat}
 .vis img{width:100%;height:100%;object-fit:cover;display:block}
 .vis .ph{font-size:min(30vh,18vw);font-weight:700;letter-spacing:-.05em;color:var(--dim);opacity:.35}
 .qrs{width:min(30vh,24vw);background:#fff;padding:12px;border-radius:20px;box-shadow:var(--shadow)}.qrs svg{width:100%;height:auto;display:block}
-.vis.gal{background:transparent;box-shadow:none;overflow:visible;align-items:flex-start;justify-content:flex-start}
+.vis.gal{background:transparent;overflow:visible;align-items:center;justify-content:flex-start;padding:6vh 0 6vh 6vw;height:100vh}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(14vw,170px),1fr));gap:1.2vw;width:100%}
 .gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.1)}.gallery img{width:100%;display:block}
 .gallery figcaption{font-size:13px;padding:6px 10px;color:#555;font-weight:500}
@@ -77,7 +86,7 @@ async function init() {
 async function refresh() {
   const v = H && H.game.view, ph = H && H.game.phase;
   // Heavy data (drawings, rankings, names) is only fetched when it's about to be shown.
-  const extra = !H ? "" : ph === "lobby" ? "&names=1" : ph === "result" && v ? ({ draw: "&drawings=1", rank: "&ranks=1" })[v.type] || "" : "";
+  const extra = !H ? "" : ph === "lobby" ? "&names=1" : (ph === "result" || ph === "votes") && v ? ({ draw: "&drawings=1", rank: "&ranks=1" })[v.type] || "" : "";
   const r = await call("host", null, extra);
   if (r.error) return;
   if (r.game.gid === "none" && !booting) { booting = true; await call("newGame", {}); booting = false; return refresh(); }
@@ -88,9 +97,9 @@ async function refresh() {
 const EXT = ["png", "jpg", "jpeg", "webp"], found = {};
 function pic(sc, n) {
   const base = sc.image ? sc.image.replace(/\.(png|jpe?g|webp)$/i, "") : "", ph = `<div class="ph">${n}</div>`;
-  if (!base || found[base] === null) return `<div class="vis">${ph}</div>`;
+  if (!base || found[base] === null) return `<div class="vis m" style="--mask:url(/day/img/mask${n % 3 + 1}.png)">${ph}</div>`;
   const i = found[base] ?? 0;
-  return `<div class="vis"><img alt="" src="${esc(base)}.${EXT[i]}" data-i="${i}" data-b="${esc(base)}" onload="found[this.dataset.b]=+this.dataset.i" onerror="nextExt(this)"></div>`;
+  return `<div class="vis m" style="--mask:url(/day/img/mask${n % 3 + 1}.png)"><img alt="" src="${esc(base)}.${EXT[i]}" data-i="${i}" data-b="${esc(base)}" onload="found[this.dataset.b]=+this.dataset.i" onerror="nextExt(this)"></div>`;
 }
 window.nextExt = img => { const i = +img.dataset.i + 1;
   if (i < EXT.length) { img.dataset.i = i; img.src = `${img.dataset.b}.${EXT[i]}`; } else { found[img.dataset.b] = null; img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "" })); } };
@@ -106,33 +115,46 @@ function draw() {
   drawJump(); botsAct();
   if (key === lastKey) return; lastKey = key;
   const ended = g.phase === "ended", lobby = g.phase === "lobby" || g.phase === "idle";
-  app.classList.toggle("solo", ended);
+  app.classList.toggle("solo", ended); app.classList.toggle("center", false);
 
   if (lobby) {
-    app.innerHTML = `<div class="vis"><img alt="" src="/day/img/lobby.jpg"></div><div class="copy"><h1>A Day in California</h1><div class="qrs">${qrSVG(6)}</div><p class="sub">Scan to join · ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
+    app.innerHTML = `<div class="vis m" style="--mask:url(/day/img/mask1.png)"><img alt="" src="/day/img/lobby.jpg"></div><div class="copy"><h1>A Day in California</h1><div class="qrs">${qrSVG(6)}</div><p class="sub">Scan to join · ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
     bind(() => openScene(0)); return;
   }
   if (ended) { app.innerHTML = `<div class="copy"><h1>The end.</h1><p class="sub">Thanks for spending the day with me.</p>${ctl(0, "", "New game")}</div>`; bind(newGame); return; }
 
   const sc = story.scenes[v.index], type = typeOf(sc), n = v.index + 1;
-  const head = `<h1>${esc(v.title)}</h1><p class="sub">${esc(v.text)}</p>`;
+  app.classList.add("center");
+  const title = `<h1>${esc(v.title)}</h1>`;
+  const gallery = () => `<div class="vis gal"><div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}" alt=""><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div></div>`;
+  const ladder = a => `<ol class="ladder">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  const sqpic = () => pic(sc, n).replace('class="vis m"', 'class="vis m sq"');
 
-  if (g.phase === "voting") {
+  if (g.phase === "voting") {            // 1. question + options
     let body = "";
     if (type === "choice" || type === "binary") body = `<div class="list">${optsOf(sc).map(o => `<div class="o"><span>${esc(o.label)}</span></div>`).join("")}</div>`;
     if (type === "rank") body = `<div class="chips">${sc.cards.map(c => `<div class="o">${esc(c.label)}</div>`).join("")}</div>`;
-    if (type === "draw") body = `<p class="sub">Drawing on their phones…</p>`;
-    const pct = members ? Math.round(100 * H.n / members) : 0, all = members > 0 && H.n >= members;
-    app.innerHTML = pic(sc, n) + `<div class="copy">${head}${body}${ctl(pct, `${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "Everyone's in. Reveal" : "Reveal")}</div>`;
-    bind(reveal); return;
+        app.innerHTML = `<div class="copy">${title}${body}${ctl(0, "", "Show votes")}</div>`; bind(showVotes); return;
   }
-
-  // result: the question and just the answer
-  let left = pic(sc, n), body = "";
-  if (type === "choice" || type === "binary") body = `<div class="ans">${esc(v.winnerLabel)}</div>`;
-  else if (type === "draw") left = `<div class="vis gal"><div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}" alt=""><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div></div>`;
-  else if (type === "rank") body = `<ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`;
-  app.innerHTML = left + `<div class="copy"><h1>${esc(v.title)}</h1>${body}<p class="outcome">${esc(v.outcome || "")}</p>${ctl(100, "", nextLabel())}</div>`;
+  if (g.phase === "votes") {             // 2. what the room said
+    let body = "";
+    if (type === "choice" || type === "binary") {
+      const t = H.tally, total = Object.values(t).reduce((a, b) => a + b, 0);
+      body = `<div class="list">${optsOf(sc).map(o => { const c = t[o.id] || 0, pct = total ? Math.round(100 * c / total) : 0;
+        return `<div class="o cnt"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${c}</b></div>`; }).join("")}</div>`;
+    } else if (type === "draw") body = gallery();
+    else if (type === "rank") {
+      const ranks = H.ranks || [], c = ranks.length, avg = {};
+      sc.cards.forEach(k => avg[k.id] = c ? ranks.reduce((t, o) => t + o.indexOf(k.id) + 1, 0) / c : 0);
+      body = `<p class="sub">The room's ladder</p>` + ladder(sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]).map(k => k.label));
+    }
+    app.innerHTML = `<div class="copy">${title}${body}${ctl(0, "", "Show answer")}</div>`; bind(showAnswer); return;
+  }
+  // 3. the answer + image
+  let ans = "";
+  if (type === "choice" || type === "binary") ans = `<div class="ans">${esc(v.winnerLabel)}</div>`;
+  else if (type === "rank") ans = ladder(v.answer);
+  app.innerHTML = `<div class="copy">${title}</div>${sqpic()}<div class="copy">${ans}<p class="outcome">${esc(v.outcome || "")}</p>${ctl(100, "", nextLabel())}</div>`;
   bind(nextFn());
 }
 
@@ -156,11 +178,11 @@ async function openScene(i) {
   if (busy) return;
   const s = story.scenes[i], type = typeOf(s), prev = H.game.view ? SKY_MINS(H.game.view.time) : 390;
   await clockTo(prev, SKY_MINS(s.time));
-  await call("setView", { phase: "voting", newRound: true, view: { index: i, type, time: s.time, title: s.title, text: s.text, cards: s.cards ? s.cards.map(c => ({ id: c.id, label: c.label })) : undefined, options: (type === "draw" || type === "rank") ? [] : optsOf(s).map(o => ({ id: o.id, label: o.label })) } });
+  await call("setView", { phase: "voting", newRound: true, view: { index: i, type, time: s.time, title: s.title, cards: s.cards ? s.cards.map(c => ({ id: c.id, label: c.label })) : undefined, options: (type === "draw" || type === "rank") ? [] : optsOf(s).map(o => ({ id: o.id, label: o.label })) } });
   await clockDone();
 }
-// One Reveal for every type: lock the round, show what people chose and the real answer.
-async function reveal() {
+// Stage 1 -> 2: lock the round and show what the room said (and pick the winner for choice questions).
+async function showVotes() {
   if (busy) return;
   const s = story.scenes[idx()], type = typeOf(s);
   let view = { ...H.game.view, outcome: s.outcome || "" };
@@ -170,9 +192,11 @@ async function reveal() {
     const win = top[Math.floor(Math.random() * top.length)];
     view = { ...view, winner: win.id, winnerLabel: win.label, outcome: win.outcome, tie: top.length > 1 };
   } else if (type === "rank") { const L = labelsOf(s); view.answer = s.reveal || s.answer.map(a => L[a]); }
-  await call("setView", { phase: "result", view });
+  await call("setView", { phase: "votes", view });
   lastKey = ""; refresh();
 }
+// Stage 2 -> 3: the answer and the picture.
+async function showAnswer() { if (busy) return; await call("setView", { phase: "result", view: H.game.view }); lastKey = ""; refresh(); }
 async function endGame() { if (busy) return; await clockTo(SKY_MINS(H.game.view.time), 1260); await call("setView", { phase: "ended" }); await clockDone(); }
 $("new").onclick = e => { e.preventDefault(); newGame(); };
 document.addEventListener("keydown", e => { const a = $("act"); if ([" ", "Enter", "ArrowRight"].includes(e.key) && a && !busy && e.target === document.body) { e.preventDefault(); a.click(); } });

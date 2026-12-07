@@ -5,8 +5,7 @@
    "id": "coffee",
    "type": "choice",
    "time": "7:30 AM",
-   "title": "Do I get a coffee?",
-   "text": "The day starts.",
+   "title": "Should I get a coffee?",
    "options": [
     {
      "id": "hedge",
@@ -30,8 +29,7 @@
    "id": "shuttle",
    "type": "choice",
    "time": "8:15 AM",
-   "title": "Which shuttle do I take?",
-   "text": "All the way to the office.",
+   "title": "Which shuttle should I take?",
    "options": [
     {
      "id": "early",
@@ -50,8 +48,7 @@
    "id": "arrive",
    "type": "choice",
    "time": "9:30 AM",
-   "title": "What's first on my calendar?",
-   "text": "I arrive at the office.",
+   "title": "What should I do first at the office?",
    "options": [
     {
      "id": "meeting",
@@ -80,17 +77,15 @@
    "id": "howiwork",
    "type": "draw",
    "time": "10:30 AM",
-   "title": "Draw how I work",
-   "text": "Draw what you think my setup looks like while I build software with an AI agent.",
-   "outcome": "Reveal: I'm barely at my desk. I walk around talking to an agent on my phone, and the software gets built on the fly.",
+   "title": "You've been asked to do a presentation! Draw a design for a new calendar app",
+   "outcome": "Designing on the fly is my day job. I make slides at a moment's notice, and most of the building happens while I walk around talking to an agent on my phone.",
    "image": "/day/img/howiwork"
   },
   {
    "id": "slide",
    "type": "draw",
    "time": "11:30 AM",
-   "title": "Draw my slide",
-   "text": "Someone just asked me to present in five minutes. Draw the one slide I make.",
+   "title": "You have five minutes to make a slide. Draw it!",
    "outcome": "Slides are a big part of my job. I have to be ready to make one at a moment's notice.",
    "image": "/day/img/slide"
   },
@@ -98,8 +93,7 @@
    "id": "org",
    "type": "rank",
    "time": "12:00 PM",
-   "title": "Stack the org",
-   "text": "I run into a stakeholder in the hallway. Put these people in order, top of the company to bottom.",
+   "title": "Oh no! You run into Craig in the hallway. Quick, try and remember the org chart!",
    "cards": [
     {
      "id": "tim",
@@ -147,8 +141,7 @@
    "id": "lunch",
    "type": "choice",
    "time": "12:30 PM",
-   "title": "What's for lunch?",
-   "text": "At the cafe.",
+   "title": "What should I eat for lunch?",
    "options": [
     {
      "id": "salad",
@@ -177,8 +170,7 @@
    "id": "afternoon",
    "type": "choice",
    "time": "2:30 PM",
-   "title": "What lands on my afternoon?",
-   "text": "Confidential, so I'll keep it vague.",
+   "title": "What should I work on this afternoon?",
    "options": [
     {
      "id": "secret",
@@ -212,8 +204,7 @@
    "id": "home",
    "type": "binary",
    "time": "5:30 PM",
-   "title": "Do I leave early?",
-   "text": "Catch the early bus home, or risk missing it.",
+   "title": "Should I leave early?",
    "options": [
     {
      "id": "yes",
@@ -232,8 +223,7 @@
    "id": "evening",
    "type": "choice",
    "time": "7:30 PM",
-   "title": "What's the plan tonight?",
-   "text": "I'm home.",
+   "title": "What should I do tonight?",
    "options": [
     {
      "id": "quiet",
