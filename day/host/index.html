@@ -12,7 +12,7 @@ body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden
 .big{font-size:clamp(44px,7.6vw,128px);line-height:1;letter-spacing:-.015em;font-weight:430;max-width:14em}
 .pic{height:min(30vh,34vw);aspect-ratio:1;object-fit:cover;display:block}
 .sub{font-size:clamp(17px,1.8vw,28px);color:var(--dim);max-width:30em;line-height:1.25}
-.caps{font-weight:500;font-size:clamp(12px,1.05vw,16px);line-height:1.5;text-transform:uppercase;letter-spacing:.1em}
+.caps{font-weight:500;font-size:clamp(14px,1.25vw,20px);line-height:1.5}
 .opts{display:flex;flex-wrap:wrap;gap:1.2vw;justify-content:center;margin-top:1vh}
 .o{position:relative;overflow:hidden;border:1px solid var(--fg);border-radius:999px;padding:1.3vh 2.2vw;font-size:clamp(18px,2.1vw,34px);font-weight:500}
 .o .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.18;transition:width .6s}
@@ -27,19 +27,26 @@ body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden
 .two{display:grid;grid-template-columns:1fr 1fr;gap:5vw;text-align:left}
 .two .ladder{margin-left:1.2em}.two .ladder li{font-size:clamp(18px,2vw,30px)}
 .cards{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center}.cards .o{font-size:clamp(16px,1.8vw,28px)}
-.side{position:fixed;top:50%;writing-mode:vertical-rl;white-space:nowrap;transform:translateY(-50%)}
-#sl{left:2.2vw;transform:translateY(-50%) rotate(180deg)}#sr{right:2.2vw}
+#tl{padding:3.2vh 9vw 0;height:88px;flex:none}
+#tlline{position:relative;height:2px;background:var(--line);margin-top:30px}
+#tlfill{position:absolute;left:0;top:0;height:100%;background:var(--fg);transition:width .7s}
+.tick{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--bg);border:1.5px solid var(--fg);transition:background .4s}
+.tick.past{background:var(--fg)}
+#clock{position:absolute;top:-17px;left:0;transition:left .7s cubic-bezier(.3,.7,.2,1);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+#clock svg{width:36px;height:36px;background:var(--bg);border-radius:50%;display:block}
+#clock .h,#clock .m{transform-origin:18px 18px;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#clocktime{font-size:13px;font-weight:500;margin-top:4px;white-space:nowrap;color:var(--fg)}
 #bar{display:flex;align-items:center;gap:20px;padding:14px 9vw 20px}
 #prog{flex:1;height:2px;background:var(--line)}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
 #stat{min-width:15em;text-align:left}
 #bar button{font-size:clamp(14px,1.3vw,18px);padding:12px 26px;font-weight:500}
-#qrs{position:fixed;right:5vw;top:3vh;width:84px}
+#qrs{position:fixed;left:3vw;bottom:84px;width:84px}
 #corner{position:fixed;left:14px;bottom:6px;font-size:11px;opacity:.45}#corner a{color:inherit}
 #test{position:fixed;right:10px;bottom:70px;width:340px;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:12px;text-align:left;z-index:9}
 </style>
 </head><body>
+<header id="tl"><div id="tlline"><i id="tlfill"></i><div id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5" fill="none" stroke="#2b2b2b" stroke-width="1.5"/><line class="h" x1="18" y1="18" x2="18" y2="9.5" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><line class="m" x1="18" y1="18" x2="18" y2="5.5" stroke="#2b2b2b" stroke-width="1.5" stroke-linecap="round"/></svg><span id="clocktime"></span></div></div></header>
 <main id="app"></main>
-<div class="side caps dim" id="sl"></div><div class="side caps dim" id="sr"></div>
 <div id="qrs" class="hide"></div>
 <footer id="bar"><div id="prog"><i></i></div><div id="stat" class="caps"></div><button id="act" class="hide"></button></footer>
 <div id="corner"><a href="#" id="new">New game</a> · <a href="?test">test tools</a></div>
@@ -64,7 +71,7 @@ const qrSVG = (cell) => { const q = qrcode(0, "M"); q.addData(url); q.make(); re
 async function init() {
   story = await (await fetch("/day/story.json", { cache: "no-store" })).json();
   if (location.search.includes("test")) $("test").classList.remove("hide");
-  $("qrs").innerHTML = qrSVG(4);
+  $("qrs").innerHTML = qrSVG(4); buildTL();
   await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
 }
 async function refresh() {
@@ -77,7 +84,24 @@ async function refresh() {
   H = r; draw();
 }
 
-const side = t => { $("sl").textContent = t; $("sr").textContent = t; };
+const fmt = t => t.replace(" AM", " am").replace(" PM", " pm");
+const mins = t => { const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(t); return ((+m[1] % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + +m[2]; };
+let ticks = [];
+function buildTL() {
+  const ms = story.scenes.map(x => mins(x.time)), lo = ms[0], hi = ms[ms.length - 1];
+  ticks = ms.map(m => (m - lo) / (hi - lo) * 100);
+  const line = $("tlline"); line.querySelectorAll(".tick").forEach(e => e.remove());
+  ticks.forEach((p, i) => { const d = document.createElement("i"); d.className = "tick"; d.style.left = p + "%"; d.title = story.scenes[i].title; line.insertBefore(d, $("clock")); });
+}
+function tl(index) {          // move the clock to the scene's time; hands follow
+  const i = Math.max(index, 0), t = mins(story.scenes[i].time), pos = ticks[i];
+  $("clock").style.left = pos + "%"; $("tlfill").style.width = pos + "%";
+  $("clocktime").textContent = fmt(story.scenes[i].time);
+  document.querySelectorAll(".tick").forEach((e, k) => e.classList.toggle("past", k <= index));
+  const h = Math.floor(t / 60) % 12, m = t % 60;
+  $("clock").querySelector(".h").style.transform = `rotate(${(h + m / 60) * 30}deg)`;
+  $("clock").querySelector(".m").style.transform = `rotate(${m * 6}deg)`;
+}
 function setBar(pct, text, label, fn) {
   $("prog").firstElementChild.style.width = pct + "%"; $("stat").textContent = text;
   const a = $("act"); a.classList.toggle("hide", !label); a.textContent = label || ""; a.onclick = fn;
@@ -92,16 +116,15 @@ function draw() {
   drawJump(); botsAct();
   if (key === lastKey) return; lastKey = key;
   $("qrs").classList.toggle("hide", g.phase === "lobby");
+  tl(g.phase === "lobby" || g.phase === "idle" ? -1 : g.phase === "ended" ? story.scenes.length - 1 : v.index);
   const app = $("app");
 
   if (g.phase === "lobby" || g.phase === "idle") {
-    side("A Day in SF / Live");
     app.innerHTML = `<h1 class="big">A Day in SF</h1><div class="qrbox" id="qr">${qrSVG(8)}</div><p class="caps">Scan to join &nbsp;·&nbsp; ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg);font-weight:500">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>`;
     setBar(0, "", "Start the day →", () => openScene(0)); return;
   }
-  if (g.phase === "ended") { side("A Day in SF / The End"); app.innerHTML = `<h1 class="big">The end.</h1><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
+  if (g.phase === "ended") { app.innerHTML = `<h1 class="big">The end.</h1><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
 
-  side(`A Day in SF / Chapter ${String(v.index + 1).padStart(2, "0")}`);
   const pic = sc.image ? `<img class="pic" src="${esc(sc.image)}" alt="">` : "";
   const head = `<h1 class="big">${esc(v.title)}</h1>${pic}<p class="sub">${esc(v.text)}</p>`;
   const type = typeOf(sc);
@@ -113,7 +136,7 @@ function draw() {
     if (type === "draw") body = `<p class="caps dim">Drawing on their phones…</p>`;
     app.innerHTML = head + body;
     const pct = members ? Math.round(100 * H.n / members) : 0, all = members > 0 && H.n >= members;
-    setBar(pct, `${v.time} · ${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
+    setBar(pct, `${fmt(v.time)} · ${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
     return;
   }
 
@@ -132,7 +155,7 @@ function draw() {
     body = `<div class="two"><div><div class="caps dim">The room said</div><ol class="ladder">${sorted.map(c => `<li>${esc(c.label)}</li>`).join("")}</ol></div><div><div class="caps dim">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
   }
   app.innerHTML = head.replace(/<p class="sub">.*?<\/p>/, "") + body + `<p class="outcome">${esc(v.outcome || "")}</p>`;
-  setBar(100, v.time + (v.tie ? " · Tie, picked at random" : ""), nextLabel(), nextFn());
+  setBar(100, fmt(v.time) + (v.tie ? " · Tie, picked at random" : ""), nextLabel(), nextFn());
 }
 
 const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); lastKey = ""; refresh(); } };

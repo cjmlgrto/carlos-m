@@ -7,7 +7,7 @@ body{background:var(--bg);color:var(--fg);font:400 17px/1.4 var(--sans);padding:
 h1,h2{font-family:var(--serif);font-weight:430;letter-spacing:-.012em;line-height:1.03}
 h1{font-size:clamp(44px,13vw,64px)}
 h2{font-size:clamp(38px,11vw,52px);margin:8px 0 14px}
-.caps{font-weight:500;font-size:12px;line-height:1.5;text-transform:uppercase;letter-spacing:.08em}
+.caps{font-weight:500;font-size:14px;line-height:1.5}
 .dim{color:var(--dim)}
 .card{margin:20px 0}
 input,textarea,button{font:inherit;color:inherit}
