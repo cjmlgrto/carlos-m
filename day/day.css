@@ -1,4 +1,4 @@
-/* A Day in SF: Apple-minimal. Plain white slides, Inter throughout, soft grey cards. The only gradient is the clock transition (see sky.js). Inter is OFL, self-hosted. */
+/* A Day in California: Apple-minimal. Plain white slides, Inter throughout, soft grey cards. The only gradient is the clock transition (see sky.js). Inter is OFL, self-hosted. */
 @font-face{font-family:IN;src:url(/day/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--sans:IN,Inter,-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;--head:var(--sans);
   --fg:#1d1d1f;--dim:#86868b;--tile:#f5f5f7;--line:#e5e5ea;--btnfg:#fff;--shadow:0 20px 50px rgba(0,0,0,.08)}

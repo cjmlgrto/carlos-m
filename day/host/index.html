@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>A Day in SF</title>
+<meta name="robots" content="noindex"><title>A Day in California</title>
 <link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/day/day.css">
 <script src="/day/qrcode.js"></script><script src="/day/sky.js"></script>
@@ -15,7 +15,7 @@ body{max-width:none;padding:0}
 .vis{justify-self:end;width:min(80vh,46vw);aspect-ratio:1;border-radius:34px;overflow:hidden;background:var(--tile);box-shadow:var(--shadow);position:relative;display:flex;align-items:center;justify-content:center}
 .vis img{width:100%;height:100%;object-fit:cover;display:block}
 .vis .ph{font-size:min(30vh,18vw);font-weight:700;letter-spacing:-.05em;color:var(--dim);opacity:.35}
-.vis.qr{background:#fff;padding:3.2vh}.vis.qr svg{width:100%;height:auto;display:block}
+.qrs{width:min(30vh,24vw);background:#fff;padding:12px;border-radius:20px;box-shadow:var(--shadow)}.qrs svg{width:100%;height:auto;display:block}
 .vis.gal{background:transparent;box-shadow:none;overflow:visible;align-items:flex-start;justify-content:flex-start}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(14vw,170px),1fr));gap:1.2vw;width:100%}
 .gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.1)}.gallery img{width:100%;display:block}
@@ -109,7 +109,7 @@ function draw() {
   app.classList.toggle("solo", ended);
 
   if (lobby) {
-    app.innerHTML = `<div class="vis qr">${qrSVG(8)}</div><div class="copy"><h1>A Day in SF</h1><p class="sub">Scan to join · ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
+    app.innerHTML = `<div class="vis"><img alt="" src="/day/img/lobby.jpg"></div><div class="copy"><h1>A Day in California</h1><div class="qrs">${qrSVG(6)}</div><p class="sub">Scan to join · ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
     bind(() => openScene(0)); return;
   }
   if (ended) { app.innerHTML = `<div class="copy"><h1>The end.</h1><p class="sub">Thanks for spending the day with me.</p>${ctl(0, "", "New game")}</div>`; bind(newGame); return; }
