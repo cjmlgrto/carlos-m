@@ -80,6 +80,17 @@ export default async (req) => {
     return json({ ok: true });
   }
 
+  if (action === "rank" && req.method === "POST") {
+    if (game.phase !== "voting" || game.view?.type !== "rank") return json({ error: "not a ranking round" }, 409);
+    const p = await db.get(`${game.gid}/p/${clean(body.pid, 40)}`, { type: "json" });
+    if (!p) return json({ error: "unknown player" }, 403);
+    const ids = game.view.cards.map(c => c.id).sort().join(",");
+    const order = Array.isArray(body.order) ? body.order.map(String) : [];
+    if (order.slice().sort().join(",") !== ids) return json({ error: "bad order" }, 400);
+    await db.setJSON(`${game.gid}/r/${game.round}/${p.pid}`, { pid: p.pid, name: p.name, order, at: Date.now() });
+    return json({ ok: true });
+  }
+
   if (action === "send" && req.method === "POST") {
     const p = await db.get(`${game.gid}/p/${clean(body.pid, 40)}`, { type: "json" });
     if (!p) return json({ error: "unknown player" }, 403);
@@ -115,7 +126,8 @@ export default async (req) => {
     const tally = {};
     for (const v of votes) tally[v.option] = (tally[v.option] || 0) + 1;
     const drawings = url.searchParams.get("drawings") ? (await listJSON(db, `${game.gid}/d/${game.round}/`)).sort((a, b) => a.at - b.at) : undefined;
-    return json({ game, players, tally, drawings, votes: votes.length, messages: messages.sort((a, b) => a.at - b.at).slice(-100) });
+    const ranks = url.searchParams.get("ranks") ? (await listJSON(db, `${game.gid}/r/${game.round}/`)).map(r => r.order) : undefined;
+    return json({ game, players, tally, drawings, ranks, votes: votes.length, messages: messages.sort((a, b) => a.at - b.at).slice(-100) });
   }
 
   return json({ error: "unknown action" }, 400);

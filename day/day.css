@@ -21,3 +21,5 @@ button:disabled{opacity:.4}
 .msg b{font-weight:600}
 .hide{display:none!important}
 #qr svg{width:min(60vw,280px);height:auto;background:#fff;padding:12px;border-radius:12px}
+.rk{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:12px;padding:8px 10px;margin:8px 0}.rk span{flex:1}.rk b{width:20px;color:var(--dim)}.rk button{padding:8px 14px}
+.ladder{margin:12px 0 12px 22px}.ladder li{padding:4px 0;font-size:19px}

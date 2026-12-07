@@ -42,23 +42,40 @@ async function tick() {
 }
 
 function render(s) {
-  const v = s.view, key = JSON.stringify([s.phase, s.round, v && v.type === "draw" ? 0 : s.voted, v && v.index]);
+  const v = s.view, key = JSON.stringify([s.phase, s.round, v && (v.type === "draw" || v.type === "rank") ? 0 : s.voted, v && v.index]);
   if (key === lastKey) return; lastKey = key;
   const st = $("stage");
   if (s.phase === "lobby" || s.phase === "idle") {
     st.innerHTML = `<h2>You're in.</h2><p class="dim">Waiting for Carlos to start…</p>`;
   } else if (s.phase === "voting" && v && v.type === "draw") {
     drawUI(st, v, s.round);
+  } else if (s.phase === "voting" && v && v.type === "rank") {
+    rankUI(st, v);
   } else if (s.phase === "voting" && v) {
     st.innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p>` +
       v.options.map(o => `<button class="opt ${s.voted === o.id ? "picked" : ""}" data-id="${o.id}"><span>${esc(o.label)}</span></button>`).join("") +
       `<p class="dim">${s.voted ? "Vote locked in. You can change it until Carlos closes the vote." : "Vote below."}</p>`;
     st.querySelectorAll(".opt").forEach(b => b.onclick = async () => { await post("vote", { pid: me.pid, option: b.dataset.id }); lastKey = ""; tick(); });
   } else if (s.phase === "result" && v) {
-    st.innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2>${v.type === "draw" ? "" : `<p class="dim">The room chose: <b>${esc(v.winnerLabel)}</b></p>`}<div class="card">${esc(v.outcome)}</div>`;
+    const ans = v.type === "rank" ? `<ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol>` : "";
+    st.innerHTML = ans ? `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2>${ans}<div class="card">${esc(v.outcome)}</div>` : `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2>${v.type === "draw" || v.type === "rank" ? "" : `<p class="dim">The room chose: <b>${esc(v.winnerLabel)}</b></p>`}<div class="card">${esc(v.outcome)}</div>`;
   } else if (s.phase === "ended") {
     st.innerHTML = `<h2>The end.</h2><p class="dim">Thanks for spending the day with me.</p>`;
   }
+}
+
+// Stack the org: reorder cards with up/down buttons, send the order.
+function rankUI(st, v) {
+  let order = v.cards.map(c => c.id).sort(() => Math.random() - .5);
+  const label = Object.fromEntries(v.cards.map(c => [c.id, c.label]));
+  const paint = () => {
+    st.innerHTML = `<p class="time">${esc(v.time)}</p><h2>${esc(v.title)}</h2><p>${esc(v.text)}</p><p class="dim">Top = most senior.</p>` +
+      order.map((id, i) => `<div class="rk"><b>${i + 1}</b><span>${esc(label[id])}</span><button class="secondary" data-i="${i}" data-d="-1" ${i ? "" : "disabled"}>↑</button><button class="secondary" data-i="${i}" data-d="1" ${i < order.length - 1 ? "" : "disabled"}>↓</button></div>`).join("") +
+      `<div class="row"><button id="rsend">Lock in</button><span id="rmsg" class="dim"></span></div>`;
+    st.querySelectorAll(".rk button").forEach(b => b.onclick = () => { const i = +b.dataset.i, j = i + +b.dataset.d; [order[i], order[j]] = [order[j], order[i]]; paint(); });
+    $("rsend").onclick = async () => { const r = await post("rank", { pid: me.pid, order }); $("rmsg").textContent = r.ok ? "Locked in. Reorder and resend to change." : (r.error || "Failed"); };
+  };
+  paint();
 }
 
 // Drawing round: finger-drawing canvas, sent to the host as a small JPEG.

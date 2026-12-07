@@ -1,176 +1,246 @@
 {
-  "title": "A Day in SF",
-  "scenes": [
+ "title": "A Day in SF",
+ "scenes": [
+  {
+   "id": "coffee",
+   "type": "choice",
+   "time": "7:30 AM",
+   "title": "Coffee?",
+   "text": "The day starts. Do I get a coffee?",
+   "options": [
     {
-      "id": "s1",
-      "time": "7:00 AM",
-      "title": "Alarm goes off",
-      "text": "Placeholder: the morning starts.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Get up and run",
-          "outcome": "Placeholder outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Snooze",
-          "outcome": "Placeholder outcome B."
-        }
-      ]
+     "id": "hedge",
+     "label": "Hedge Coffee",
+     "outcome": "Hedge Coffee. My usual spot. Good start."
     },
     {
-      "id": "s2",
-      "type": "binary",
-      "time": "8:15 AM",
-      "title": "The commute",
-      "text": "Placeholder: do I take the shuttle?",
-      "options": [
-        {
-          "id": "yes",
-          "label": "Yes",
-          "outcome": "Placeholder: you took the shuttle."
-        },
-        {
-          "id": "no",
-          "label": "No",
-          "outcome": "Placeholder: you drove."
-        }
-      ]
+     "id": "movement",
+     "label": "Coffee Movement",
+     "outcome": "Trap! Coffee Movement opens later than I leave. Locked doors. No coffee today."
     },
     {
-      "id": "s3",
-      "time": "9:30 AM",
-      "title": "Meetings",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s4",
-      "type": "draw",
-      "time": "11:00 AM",
-      "title": "Draw my desk",
-      "text": "Placeholder: draw what's on my desk right now.",
-      "outcome": "Placeholder: reveal what was really on the desk."
-    },
-    {
-      "id": "s5",
-      "time": "12:30 PM",
-      "title": "Lunch",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s6",
-      "time": "2:00 PM",
-      "title": "Stakeholder presentation",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s7",
-      "time": "4:30 PM",
-      "title": "Something is due",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s8",
-      "time": "6:00 PM",
-      "title": "Commute home",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s9",
-      "time": "8:00 PM",
-      "title": "Friends",
-      "text": "Placeholder.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
-    },
-    {
-      "id": "s10",
-      "time": "11:00 PM",
-      "title": "Winding down",
-      "text": "Placeholder: preparing for tomorrow.",
-      "options": [
-        {
-          "id": "a",
-          "label": "Option A",
-          "outcome": "Outcome A."
-        },
-        {
-          "id": "b",
-          "label": "Option B",
-          "outcome": "Outcome B."
-        }
-      ]
+     "id": "skip",
+     "label": "Skip it",
+     "outcome": "No coffee. We'll see how that goes."
     }
-  ]
+   ]
+  },
+  {
+   "id": "shuttle",
+   "type": "choice",
+   "time": "8:15 AM",
+   "title": "Which shuttle?",
+   "text": "I'm taking the shuttle bus all the way to the office. There are a few. Which one do I catch?",
+   "options": [
+    {
+     "id": "early",
+     "label": "The earlier bus",
+     "outcome": "Earlier bus. Quiet ride, empty seat next to me."
+    },
+    {
+     "id": "late",
+     "label": "The later bus",
+     "outcome": "Later bus. I end up sitting next to a coworker, so there goes the quiet."
+    }
+   ]
+  },
+  {
+   "id": "arrive",
+   "type": "choice",
+   "time": "9:30 AM",
+   "title": "I arrive at the office",
+   "text": "What's first on my calendar?",
+   "options": [
+    {
+     "id": "meeting",
+     "label": "A team meeting",
+     "outcome": "A team meeting."
+    },
+    {
+     "id": "manager",
+     "label": "One-on-one with my manager",
+     "outcome": "A one-on-one with my manager."
+    },
+    {
+     "id": "coworker",
+     "label": "One-on-one with a coworker",
+     "outcome": "A one-on-one with a coworker."
+    },
+    {
+     "id": "work",
+     "label": "Just heads-down work",
+     "outcome": "Nothing scheduled. Heads-down work."
+    }
+   ]
+  },
+  {
+   "id": "howiwork",
+   "type": "draw",
+   "time": "10:30 AM",
+   "title": "How do I work?",
+   "text": "Draw what you think my work setup looks like while I build software with an AI agent.",
+   "outcome": "Reveal: I'm barely at my desk. I walk around talking to an agent on my phone, and the software gets built on the fly."
+  },
+  {
+   "id": "slide",
+   "type": "draw",
+   "time": "11:30 AM",
+   "title": "Hallway ambush",
+   "text": "Someone just asked me to present in five minutes. Draw the one slide I make.",
+   "outcome": "Slides are a big part of my job. I have to be ready to make one at a moment's notice."
+  },
+  {
+   "id": "org",
+   "type": "rank",
+   "time": "12:00 PM",
+   "title": "Stack the org",
+   "text": "I run into a stakeholder in the hallway. Put these people in order, top of the company to bottom.",
+   "cards": [
+    {
+     "id": "ceo",
+     "label": "CEO"
+    },
+    {
+     "id": "software",
+     "label": "Head of Software"
+    },
+    {
+     "id": "design",
+     "label": "Head of Design"
+    },
+    {
+     "id": "manager",
+     "label": "My manager"
+    },
+    {
+     "id": "me",
+     "label": "Me"
+    }
+   ],
+   "answer": [
+    "ceo",
+    "software",
+    "design",
+    "manager",
+    "me"
+   ],
+   "outcome": "TODO: the real chain, and how few rungs there are between me and the top."
+  },
+  {
+   "id": "lunch",
+   "type": "choice",
+   "time": "12:30 PM",
+   "title": "Lunch",
+   "text": "What am I eating? And do I eat alone?",
+   "options": [
+    {
+     "id": "salad",
+     "label": "The usual salad",
+     "outcome": "The usual salad."
+    },
+    {
+     "id": "japanese",
+     "label": "Japanese",
+     "outcome": "Japanese food at the cafe."
+    },
+    {
+     "id": "mexican",
+     "label": "Mexican",
+     "outcome": "Mexican at the cafe."
+    },
+    {
+     "id": "filipino",
+     "label": "Filipino",
+     "outcome": "Filipino day! Lechon kawali, sisig or pancit. Best lunch of the week."
+    }
+   ]
+  },
+  {
+   "id": "afternoon",
+   "type": "choice",
+   "time": "2:30 PM",
+   "title": "Afternoon curveball",
+   "text": "Something lands on my afternoon. What is it? (Keeping it vague. Confidential!)",
+   "options": [
+    {
+     "id": "secret",
+     "label": "Briefed on a secret project",
+     "outcome": "Briefed on a new project. That's all I can say."
+    },
+    {
+     "id": "marketing",
+     "label": "Sudden work for marketing",
+     "outcome": "Sudden work for marketing."
+    },
+    {
+     "id": "os",
+     "label": "An OS update",
+     "outcome": "Something for an OS update."
+    },
+    {
+     "id": "anthropic",
+     "label": "A meeting with Anthropic",
+     "outcome": "A meeting with a third party: Anthropic."
+    },
+    {
+     "id": "studio",
+     "label": "Roam the studio",
+     "outcome": "Roaming the studio and looking at hardware prototypes. Close-up looks need a business reason, but walking past them is great inspiration."
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "type": "binary",
+   "time": "5:30 PM",
+   "title": "Commute home",
+   "text": "Do I leave early to catch the bus?",
+   "options": [
+    {
+     "id": "yes",
+     "label": "Yes, leave early",
+     "outcome": "I catch the early bus. Last-minute prompts go to my agents so they can work overnight."
+    },
+    {
+     "id": "no",
+     "label": "No, stay a bit",
+     "outcome": "Bad timing. I miss the bus and eat dinner at work. Not ideal."
+    }
+   ]
+  },
+  {
+   "id": "evening",
+   "type": "choice",
+   "time": "7:30 PM",
+   "title": "The evening",
+   "text": "I'm home. What's the plan?",
+   "options": [
+    {
+     "id": "quiet",
+     "label": "Quiet night in",
+     "outcome": "Cooking at home (I never eat out), then a show or more work."
+    },
+    {
+     "id": "jade",
+     "label": "Dinner with Jade",
+     "outcome": "I meet Jade at the Ferry Building in Embarcadero, we have dinner, then watch something at mine."
+    },
+    {
+     "id": "group",
+     "label": "Out with the group",
+     "outcome": "Jade, Christina, Alex and Laura. Dinner out, or a movie."
+    },
+    {
+     "id": "dog",
+     "label": "Walk a dog",
+     "outcome": "Walking a dog."
+    },
+    {
+     "id": "meetup",
+     "label": "Startup meetup",
+     "outcome": "A startup event. Free food, and maybe a new friend."
+    }
+   ]
+  }
+ ]
 }
