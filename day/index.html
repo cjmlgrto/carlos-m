@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>A Day in SF</title>
-<link rel="preload" href="/day/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/day/day.css">
+<link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/day/day.css"><script src="/day/sky.js"></script>
 </head><body>
 <main>
   <section id="join" class="hide">
     <h1>A Day in SF</h1>
-    <p class="caps dim" style="margin-top:10px">Join the game</p>
+    <p class="dim" style="margin-top:8px;font-size:19px">Join the game</p>
     <div class="card"><input id="name" maxlength="20" placeholder="Your name" autocomplete="given-name">
       <div class="row"><button id="go">Join</button></div><p id="joinerr" class="dim"></p></div>
   </section>
@@ -35,11 +35,12 @@ async function tick() {
 }
 
 function render(s) {
+  applySky(s.view && s.phase !== "lobby" ? SKY_MINS(s.view.time) : s.phase === "ended" ? 1260 : 390);
   const v = s.view, key = JSON.stringify([s.phase, s.round, v && (v.type === "draw" || v.type === "rank") ? 0 : s.voted, v && v.index]);
   if (key === lastKey) return; lastKey = key;
   const st = $("stage");
   if (s.phase === "lobby" || s.phase === "idle") {
-    st.innerHTML = `<h2>You're in.</h2><p class="caps dim">Watch the screen</p>`;
+    st.innerHTML = `<h2>You're in.</h2><p class="dim">Watch the screen.</p>`;
   } else if (s.phase === "voting" && v && v.type === "draw") {
     drawUI(st, v, s.round);
   } else if (s.phase === "voting" && v && v.type === "rank") {
@@ -50,7 +51,7 @@ function render(s) {
       ``;
     st.querySelectorAll(".opt").forEach(b => b.onclick = async () => { await post("vote", { pid: me.pid, option: b.dataset.id }); lastKey = ""; tick(); });
   } else if (s.phase === "result" && v) {
-    st.innerHTML = `<h2>${esc(v.title)}</h2><p class="caps dim">Look up at the screen</p>`;
+    st.innerHTML = `<h2>${esc(v.title)}</h2><p class="dim">Look up at the screen.</p>`;
   } else if (s.phase === "ended") {
     st.innerHTML = `<h2>The end.</h2><p class="dim">Thanks for spending the day with me.</p>`;
   }
@@ -99,6 +100,6 @@ $("go").onclick = async () => {
 $("name").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 const auto = new URLSearchParams(location.search).get("name"); // ?name=Preview auto-joins (used by the host's phone preview)
 if (auto && !me) { (async function tryJoin() { const r = await post("join", { name: auto }); if (r.pid) { me = { pid: r.pid, name: r.name, gid: r.gid }; localStorage.setItem("day.me", JSON.stringify(me)); tick(); } else setTimeout(tryJoin, 2000); })(); }
-tick(); setInterval(tick, 2000);
+applySky(390); tick(); setInterval(tick, 2000);
 </script>
 </body></html>

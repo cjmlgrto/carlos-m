@@ -1,24 +1,22 @@
-/* A Day in SF: editorial style. Headlines in Newsreader (serif), everything else in Inter. Both OFL, self-hosted. */
-@font-face{font-family:NR;src:url(/day/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* A Day in SF: Apple-minimal. Inter throughout, soft cards, sky gradient that follows the time of day (see sky.js). Inter is OFL, self-hosted. */
 @font-face{font-family:IN;src:url(/day/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light;--bg:#fff;--fg:#2b2b2b;--dim:#8a8a8a;--line:#d9d9d9;--tile:#f5f3ee;--accent:#2a45c4;--serif:NR,'Newsreader',Georgia,serif;--sans:IN,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+:root{--sans:IN,Inter,-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;--head:var(--sans);
+  --sky:linear-gradient(180deg,#bcd8ee,#f4f0ea);--fg:#1d1d1f;--dim:rgba(29,29,31,.55);--tile:rgba(255,255,255,.62);--line:rgba(29,29,31,.14);--btnfg:#fff;--shadow:0 24px 60px rgba(40,70,110,.16)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:400 17px/1.4 var(--sans);padding:28px 22px 60px;max-width:520px;margin:0 auto;text-align:center;-webkit-font-smoothing:antialiased}
-h1,h2{font-family:var(--serif);font-weight:430;letter-spacing:-.012em;line-height:1.03}
-h1{font-size:clamp(44px,13vw,64px)}
-h2{font-size:clamp(38px,11vw,52px);margin:8px 0 14px}
-.caps{font-weight:500;font-size:14px;line-height:1.5}
-.dim{color:var(--dim)}
+html{background:var(--sky) fixed;min-height:100%}
+body{color:var(--fg);font:400 17px/1.4 var(--sans);-webkit-font-smoothing:antialiased;padding:28px 20px 60px;max-width:520px;margin:0 auto;min-height:100vh}
+h1,h2{font-family:var(--head);font-weight:650;letter-spacing:-.03em;line-height:1.04}
+h1{font-size:clamp(40px,12vw,56px)}h2{font-size:clamp(32px,9.5vw,42px);margin:10px 0 18px}
+.caps{font-weight:500;font-size:14px;line-height:1.5}.dim{color:var(--dim)}
 .card{margin:20px 0}
-input,textarea,button{font:inherit;color:inherit}
-input{width:100%;padding:14px 16px;border-radius:999px;border:1px solid var(--fg);background:var(--bg);text-align:center;font-size:18px}
-button{padding:13px 26px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:#fff;font-size:16px;font-weight:500;cursor:pointer}
-button.secondary{background:var(--bg);color:var(--fg);border-color:var(--line)}
+input,button{font:inherit;color:inherit}
+input{width:100%;padding:16px 18px;border-radius:16px;border:0;background:var(--tile);font-size:19px;outline:none;box-shadow:inset 0 0 0 1px var(--line)}
+button{padding:14px 26px;border-radius:999px;border:0;background:var(--fg);color:var(--btnfg);font-size:17px;font-weight:600;cursor:pointer}
+button.secondary{background:var(--tile);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 button:disabled{opacity:.3}
-.opt{display:block;width:100%;margin:10px 0;padding:14px 18px;background:var(--bg);color:var(--fg);border:1px solid var(--fg);font-size:18px;font-weight:500}
-.opt.picked{background:var(--accent);border-color:var(--accent);color:#fff}
-.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;justify-content:center}
+.opt{display:block;width:100%;margin:10px 0;padding:18px 20px;background:var(--tile);color:var(--fg);border-radius:18px;font-size:19px;font-weight:550;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.opt.picked{background:var(--fg);color:var(--btnfg)}
+.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
 .hide{display:none!important}
-.rk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 18px;margin:8px 0;text-align:left}.rk span{flex:1;font-size:17px;font-weight:500}.rk b{font-weight:500;font-size:12px;color:var(--dim);width:14px}.rk button{padding:8px 14px;font-size:16px}
-.ladder{margin:12px 0 12px 22px;text-align:left}.ladder li{padding:4px 0;font-size:17px}
-#qr svg{display:block;width:100%;height:auto;padding:0}
+.rk{display:flex;align-items:center;gap:10px;background:var(--tile);border-radius:16px;padding:8px 8px 8px 16px;margin:8px 0}.rk span{flex:1;font-size:17px;font-weight:550}.rk b{font-weight:500;font-size:13px;color:var(--dim);width:14px}.rk button{padding:8px 14px;font-size:16px}
+#qr svg{display:block;width:100%;height:auto}

@@ -23,7 +23,8 @@
      "label": "Skip it",
      "outcome": "No coffee. We'll see how that goes."
     }
-   ]
+   ],
+   "image": "/day/img/coffee"
   },
   {
    "id": "shuttle",
@@ -42,7 +43,8 @@
      "label": "The later bus",
      "outcome": "Later bus. I end up sitting next to a coworker, so there goes the quiet."
     }
-   ]
+   ],
+   "image": "/day/img/shuttle"
   },
   {
    "id": "arrive",
@@ -71,7 +73,8 @@
      "label": "Just heads-down work",
      "outcome": "Nothing scheduled. Heads-down work."
     }
-   ]
+   ],
+   "image": "/day/img/arrive"
   },
   {
    "id": "howiwork",
@@ -79,7 +82,8 @@
    "time": "10:30 AM",
    "title": "Draw how I work",
    "text": "Draw what you think my setup looks like while I build software with an AI agent.",
-   "outcome": "Reveal: I'm barely at my desk. I walk around talking to an agent on my phone, and the software gets built on the fly."
+   "outcome": "Reveal: I'm barely at my desk. I walk around talking to an agent on my phone, and the software gets built on the fly.",
+   "image": "/day/img/howiwork"
   },
   {
    "id": "slide",
@@ -87,7 +91,8 @@
    "time": "11:30 AM",
    "title": "Draw my slide",
    "text": "Someone just asked me to present in five minutes. Draw the one slide I make.",
-   "outcome": "Slides are a big part of my job. I have to be ready to make one at a moment's notice."
+   "outcome": "Slides are a big part of my job. I have to be ready to make one at a moment's notice.",
+   "image": "/day/img/slide"
   },
   {
    "id": "org",
@@ -135,7 +140,8 @@
     "Holly",
     "Me, with Robin, Max, Murat, Jake, Sonu, Cheech, Grant, Matt, Nina and Joanne",
     "(Tim Cook isn't CEO right now. Wild card!)"
-   ]
+   ],
+   "image": "/day/img/org"
   },
   {
    "id": "lunch",
@@ -164,7 +170,8 @@
      "label": "Filipino",
      "outcome": "Filipino day! Lechon kawali, sisig or pancit. Best lunch of the week."
     }
-   ]
+   ],
+   "image": "/day/img/lunch"
   },
   {
    "id": "afternoon",
@@ -198,7 +205,8 @@
      "label": "Roam the studio",
      "outcome": "Roaming the studio and looking at hardware prototypes. Close-up looks need a business reason, but walking past them is great inspiration."
     }
-   ]
+   ],
+   "image": "/day/img/afternoon"
   },
   {
    "id": "home",
@@ -217,7 +225,8 @@
      "label": "No, stay a bit",
      "outcome": "Bad timing. I miss the bus and eat dinner at work. Not ideal."
     }
-   ]
+   ],
+   "image": "/day/img/home"
   },
   {
    "id": "evening",
@@ -251,7 +260,8 @@
      "label": "Startup meetup",
      "outcome": "A startup event. Free food, and maybe a new friend."
     }
-   ]
+   ],
+   "image": "/day/img/evening"
   }
  ]
 }

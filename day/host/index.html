@@ -2,77 +2,79 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>A Day in SF</title>
-<link rel="preload" href="/day/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/day/day.css">
-<script src="/day/qrcode.js"></script>
+<link rel="preload" href="/day/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/day/day.css">
+<script src="/day/qrcode.js"></script><script src="/day/sky.js"></script>
 <style>
-/* Editorial presentation screen. Centered serif headline, optional picture, tracked caps. */
-html,body{height:100%}
-body{max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:center}
-#app{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 9vw;min-height:0;overflow:auto;gap:2.4vh}
-.big{font-size:clamp(44px,7.6vw,128px);line-height:1;letter-spacing:-.015em;font-weight:430;max-width:14em}
-.pic{height:min(30vh,34vw);aspect-ratio:1;object-fit:cover;display:block}
-.sub{font-size:clamp(17px,1.8vw,28px);color:var(--dim);max-width:30em;line-height:1.25}
-.caps{font-weight:500;font-size:clamp(14px,1.25vw,20px);line-height:1.5}
-.opts{display:flex;flex-wrap:wrap;gap:1.2vw;justify-content:center;margin-top:1vh}
-.o{position:relative;overflow:hidden;border:1px solid var(--fg);border-radius:999px;padding:1.3vh 2.2vw;font-size:clamp(18px,2.1vw,34px);font-weight:500}
-.o .bar{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.18;transition:width .6s}
-.o span,.o b{position:relative}.o b{margin-left:.7em;font-size:.7em;font-weight:600}
-.o.win{background:var(--fg);color:#fff}.o.win .bar{display:none}
-.outcome{font-size:clamp(18px,2.1vw,32px);line-height:1.35;max-width:30em}
-.qrbox{width:min(34vh,34vw,360px)}
-#qr svg,#qrs svg{display:block;width:100%;height:auto}
-.names{color:var(--dim);font-size:clamp(16px,1.5vw,24px);max-width:34em}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20vw,200px),1fr));gap:1.2vw;width:100%;max-width:1100px}
-.gallery img{width:100%;background:#fff;display:block;border:1px solid var(--line)}.gallery figcaption{margin-top:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:5vw;text-align:left}
-.two .ladder{margin-left:1.2em}.two .ladder li{font-size:clamp(18px,2vw,30px)}
-.cards{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center}.cards .o{font-size:clamp(16px,1.8vw,28px)}
-#tl{padding:3.2vh 9vw 0;height:88px;flex:none}
-#tlline{position:relative;height:2px;background:var(--line);margin-top:30px}
-#tlfill{position:absolute;left:0;top:0;height:100%;background:var(--fg);transition:width .7s}
-.tick{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--bg);border:1.5px solid var(--fg);transition:background .4s}
-.tick.past{background:var(--fg)}
-#clock{position:absolute;top:-17px;left:0;transition:left .7s cubic-bezier(.3,.7,.2,1);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
-#clock svg{width:36px;height:36px;background:var(--bg);border-radius:50%;display:block}
-#clock .h,#clock .m{transform-origin:18px 18px;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
-#clocktime{font-size:13px;font-weight:500;margin-top:4px;white-space:nowrap;color:var(--fg)}
-#bar{display:flex;align-items:center;gap:20px;padding:14px 9vw 20px}
-#prog{flex:1;height:2px;background:var(--line)}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
-#stat{min-width:15em;text-align:left}
-#bar button{font-size:clamp(14px,1.3vw,18px);padding:12px 26px;font-weight:500}
-#qrs{position:fixed;left:3vw;bottom:84px;width:84px}
-#corner{position:fixed;left:14px;bottom:6px;font-size:11px;opacity:.45}#corner a{color:inherit}
-#test{position:fixed;right:10px;bottom:70px;width:340px;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:12px;text-align:left;z-index:9}
+/* Presentation screen: big picture left, one clean column right. Sky gradient follows the time of day. */
+html,body{height:100%;overflow:hidden}
+body{max-width:none;padding:0}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:6vw;align-items:center;padding:6vh 6vw;transition:opacity .45s}
+#app.out{opacity:0}
+#app.solo{grid-template-columns:1fr;text-align:center;justify-items:center}
+.vis{justify-self:end;width:min(80vh,46vw);aspect-ratio:1;border-radius:34px;overflow:hidden;background:var(--tile);box-shadow:var(--shadow);position:relative;display:flex;align-items:center;justify-content:center}
+.vis img{width:100%;height:100%;object-fit:cover;display:block}
+.vis .ph{font-size:min(30vh,18vw);font-weight:700;letter-spacing:-.05em;color:var(--dim);opacity:.35}
+.vis.qr{background:#fff;padding:3.2vh}.vis.qr svg{width:100%;height:auto;display:block}
+.vis.gal{background:transparent;box-shadow:none;overflow:visible;align-items:flex-start;justify-content:flex-start}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(14vw,170px),1fr));gap:1.2vw;width:100%}
+.gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12)}.gallery img{width:100%;display:block}
+.gallery figcaption{font-size:13px;padding:6px 10px;color:#555;font-weight:500}
+.copy{display:flex;flex-direction:column;gap:2.2vh;max-width:640px}
+.kick{font-size:clamp(16px,1.5vw,24px);font-weight:600;color:var(--dim)}
+.copy h1{font-size:clamp(44px,5.6vw,92px);line-height:1.02;letter-spacing:-.035em}
+.sub{font-size:clamp(18px,1.7vw,28px);color:var(--dim);line-height:1.3}
+.list{display:flex;flex-direction:column;gap:1.1vh;margin-top:1vh}
+.o{position:relative;overflow:hidden;background:var(--tile);border-radius:20px;padding:1.9vh 1.6vw;font-size:clamp(18px,1.9vw,30px);font-weight:560;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.o .bar{position:absolute;inset:0 auto 0 0;background:var(--fg);opacity:.1;transition:width .7s}
+.o span,.o b{position:relative}.o b{font-weight:600;font-variant-numeric:tabular-nums}
+.o.win{background:var(--fg);color:var(--btnfg)}.o.win .bar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:.8vw}.chips .o{font-size:clamp(16px,1.6vw,26px);padding:1.2vh 1.3vw}
+.outcome{font-size:clamp(18px,1.9vw,30px);line-height:1.35}
+.ladders{display:grid;grid-template-columns:1fr 1fr;gap:2vw}.ladders .caps{margin-bottom:.6vh}
+.ladder{margin-left:1.2em}.ladder li{padding:.3vh 0;font-size:clamp(15px,1.5vw,24px)}
+.ctl{display:flex;align-items:center;gap:1.2vw;margin-top:1.6vh}
+#prog{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
+#stat{font-size:clamp(14px,1.2vw,19px);font-weight:500;color:var(--dim);white-space:nowrap}
+.ctl button{font-size:clamp(15px,1.3vw,20px);padding:1.4vh 1.8vw}
+.names{color:var(--dim);font-size:clamp(14px,1.3vw,20px)}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;opacity:0;pointer-events:none;transition:opacity .45s}
+#ov.on{opacity:1}
+#ov svg{width:min(34vh,34vw);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.14))}
+#ov .face{fill:var(--tile)}#ov .tk{stroke:var(--dim);stroke-width:2;stroke-linecap:round}#ov .hd{stroke:var(--fg);stroke-linecap:round;transform-origin:100px 100px}
+#ovt{font-size:clamp(28px,3.4vw,52px);font-weight:650;letter-spacing:-.03em}
+#corner{position:fixed;left:14px;bottom:8px;font-size:11px;opacity:.4}#corner a{color:inherit}
+#test{--fg:#1d1d1f;--btnfg:#fff;--tile:#f2f2f2;--line:#ddd;--dim:#888;position:fixed;right:10px;top:10px;width:340px;max-height:70vh;overflow:auto;background:#fff;color:#1d1d1f;border-radius:16px;padding:12px;z-index:9;box-shadow:0 10px 40px #0004}
+#test button{margin:3px;padding:8px 14px;font-size:14px}
 </style>
 </head><body>
-<header id="tl"><div id="tlline"><i id="tlfill"></i><div id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5" fill="none" stroke="#2b2b2b" stroke-width="1.5"/><line class="h" x1="18" y1="18" x2="18" y2="9.5" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><line class="m" x1="18" y1="18" x2="18" y2="5.5" stroke="#2b2b2b" stroke-width="1.5" stroke-linecap="round"/></svg><span id="clocktime"></span></div></div></header>
 <main id="app"></main>
-<div id="qrs" class="hide"></div>
-<footer id="bar"><div id="prog"><i></i></div><div id="stat" class="caps"></div><button id="act" class="hide"></button></footer>
+<div id="ov"><svg viewBox="0 0 200 200"><circle class="face" cx="100" cy="100" r="96"/><g id="ticks"></g><line id="hh" class="hd" x1="100" y1="100" x2="100" y2="58" stroke-width="7"/><line id="mh" class="hd" x1="100" y1="100" x2="100" y2="34" stroke-width="5"/><circle cx="100" cy="100" r="5" fill="var(--fg)"/></svg><div id="ovt"></div></div>
 <div id="corner"><a href="#" id="new">New game</a> · <a href="?test">test tools</a></div>
-<details class="card hide" id="test" open><summary><b>Test tools</b></summary>
-  <p class="dim">Jump to scene</p><div class="row" id="jump"></div>
-  <div class="row"><button id="bots" class="secondary">+ 5 bot players</button><button id="preview" class="secondary">Phone preview</button></div>
-  <p class="dim" id="botmsg">Bots vote and draw by themselves each scene.</p>
-  <iframe id="pv" class="hide" style="width:100%;height:560px;border:1px solid var(--line);border-radius:18px;background:var(--bg)"></iframe>
+<details class="card hide" id="test"><summary><b>Test tools</b></summary>
+  <p style="margin:6px 0;opacity:.6">Jump to scene</p><div id="jump"></div>
+  <div><button id="bots" class="secondary">+ 5 bot players</button><button id="preview" class="secondary">Phone preview</button></div>
+  <p id="botmsg" style="margin:6px 0;opacity:.6">Bots vote and draw by themselves each scene.</p>
+  <iframe id="pv" class="hide" style="width:100%;height:560px;border:1px solid #ddd;border-radius:18px"></iframe>
 </details>
 <script>
 const API = "/api/day", $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const call = (action, data, extra = "") => fetch(API + (data ? "" : `?action=${action}${extra}`), data ? { method: "POST", body: JSON.stringify({ action, ...data }) } : { cache: "no-store" }).then(r => r.json());
-let story, H, booting = false, lastKey = "";
-
+let story, H, booting = false, lastKey = "", busy = false;
 const YESNO = [{ id: "yes", label: "Yes" }, { id: "no", label: "No" }];
 const optsOf = sc => sc.options || YESNO, typeOf = sc => sc.type || "choice";
 const idx = () => H.game.view && H.game.view.index != null ? H.game.view.index : -1;
 const url = location.origin + "/day/";
-const qrSVG = (cell) => { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(cell, 0); };
+const qrSVG = cell => { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag(cell, 0); };
+const fmt = t => t.replace(" AM", " am").replace(" PM", " pm");
+const labelsOf = sc => Object.fromEntries((sc.cards || []).map(c => [c.id, c.label]));
 
 async function init() {
   story = await (await fetch("/day/story.json", { cache: "no-store" })).json();
   if (location.search.includes("test")) $("test").classList.remove("hide");
-  $("qrs").innerHTML = qrSVG(4); buildTL();
-  await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
+  $("ticks").innerHTML = Array.from({ length: 12 }, (_, i) => `<line class="tk" x1="100" y1="12" x2="100" y2="${i % 3 ? 20 : 26}" transform="rotate(${i * 30} 100 100)"/>`).join("");
+  applySky(390); await refresh(); setInterval(() => !document.hidden && refresh(), 1500);
 }
 async function refresh() {
   const v = H && H.game.view, ph = H && H.game.phase;
@@ -81,91 +83,97 @@ async function refresh() {
   const r = await call("host", null, extra);
   if (r.error) return;
   if (r.game.gid === "none" && !booting) { booting = true; await call("newGame", {}); booting = false; return refresh(); }
-  H = r; draw();
+  H = r; if (!busy) draw();
 }
 
-const fmt = t => t.replace(" AM", " am").replace(" PM", " pm");
-const mins = t => { const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(t); return ((+m[1] % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + +m[2]; };
-let ticks = [];
-function buildTL() {
-  const ms = story.scenes.map(x => mins(x.time)), lo = ms[0], hi = ms[ms.length - 1];
-  ticks = ms.map(m => (m - lo) / (hi - lo) * 100);
-  const line = $("tlline"); line.querySelectorAll(".tick").forEach(e => e.remove());
-  ticks.forEach((p, i) => { const d = document.createElement("i"); d.className = "tick"; d.style.left = p + "%"; d.title = story.scenes[i].title; line.insertBefore(d, $("clock")); });
+// Picture slot: tries /day/img/<name>.png|jpg|jpeg|webp, falls back to a soft placeholder with the chapter number. Result is cached per image.
+const EXT = ["png", "jpg", "jpeg", "webp"], found = {};
+function pic(sc, n) {
+  const base = sc.image ? sc.image.replace(/\.(png|jpe?g|webp)$/i, "") : "", ph = `<div class="ph">${n}</div>`;
+  if (!base || found[base] === null) return `<div class="vis">${ph}</div>`;
+  const i = found[base] ?? 0;
+  return `<div class="vis"><img alt="" src="${esc(base)}.${EXT[i]}" data-i="${i}" data-b="${esc(base)}" onload="found[this.dataset.b]=+this.dataset.i" onerror="nextExt(this)"></div>`;
 }
-function tl(index) {          // move the clock to the scene's time; hands follow
-  const i = Math.max(index, 0), t = mins(story.scenes[i].time), pos = ticks[i];
-  $("clock").style.left = pos + "%"; $("tlfill").style.width = pos + "%";
-  $("clocktime").textContent = fmt(story.scenes[i].time);
-  document.querySelectorAll(".tick").forEach((e, k) => e.classList.toggle("past", k <= index));
-  const h = Math.floor(t / 60) % 12, m = t % 60;
-  $("clock").querySelector(".h").style.transform = `rotate(${(h + m / 60) * 30}deg)`;
-  $("clock").querySelector(".m").style.transform = `rotate(${m * 6}deg)`;
-}
-function setBar(pct, text, label, fn) {
-  $("prog").firstElementChild.style.width = pct + "%"; $("stat").textContent = text;
-  const a = $("act"); a.classList.toggle("hide", !label); a.textContent = label || ""; a.onclick = fn;
-}
-const labelsOf = sc => Object.fromEntries((sc.cards || []).map(c => [c.id, c.label]));
+window.nextExt = img => { const i = +img.dataset.i + 1;
+  if (i < EXT.length) { img.dataset.i = i; img.src = `${img.dataset.b}.${EXT[i]}`; } else { found[img.dataset.b] = null; img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "" })); } };
+
+function ctl(pct, text, label) { return `<div class="ctl"><div id="prog"><i style="width:${pct}%"></i></div><div id="stat">${esc(text)}</div>${label ? `<button id="act">${esc(label)}</button>` : ""}</div>`; }
+const nextLabel = () => idx() >= story.scenes.length - 1 ? "End the day" : "Next";
 const nextFn = () => idx() >= story.scenes.length - 1 ? endGame : () => openScene(idx() + 1);
-const nextLabel = () => idx() >= story.scenes.length - 1 ? "End the day" : "Next →";
+const bind = fn => { const a = $("act"); if (a) a.onclick = fn; };
 
 function draw() {
-  const g = H.game, v = g.view, sc = v && story.scenes[v.index], members = H.players;
-  const key = JSON.stringify([g.gid, g.phase, g.round, H.n, H.players, JSON.stringify(H.tally), H.drawings && H.drawings.length, H.ranks && H.ranks.length, H.names && H.names.length]);
+  const g = H.game, v = g.view, members = H.players, app = $("app");
+  const key = JSON.stringify([g.gid, g.phase, g.round, H.n, members, JSON.stringify(H.tally), H.drawings && H.drawings.length, H.ranks && H.ranks.length, H.names && H.names.length]);
   drawJump(); botsAct();
   if (key === lastKey) return; lastKey = key;
-  $("qrs").classList.toggle("hide", g.phase === "lobby");
-  tl(g.phase === "lobby" || g.phase === "idle" ? -1 : g.phase === "ended" ? story.scenes.length - 1 : v.index);
-  const app = $("app");
+  const ended = g.phase === "ended", lobby = g.phase === "lobby" || g.phase === "idle";
+  applySky(lobby ? 390 : ended ? 1260 : SKY_MINS(v.time));
+  app.classList.toggle("solo", ended);
 
-  if (g.phase === "lobby" || g.phase === "idle") {
-    app.innerHTML = `<h1 class="big">A Day in SF</h1><div class="qrbox" id="qr">${qrSVG(8)}</div><p class="caps">Scan to join &nbsp;·&nbsp; ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg);font-weight:500">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>`;
-    setBar(0, "", "Start the day →", () => openScene(0)); return;
+  if (lobby) {
+    app.innerHTML = `<div class="vis qr">${qrSVG(8)}</div><div class="copy"><div class="kick">Scan to join</div><h1>A Day in SF</h1><p class="sub">${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
+    bind(() => openScene(0)); return;
   }
-  if (g.phase === "ended") { app.innerHTML = `<h1 class="big">The end.</h1><p class="sub">Thanks for spending the day with me.</p>`; setBar(0, "", "New game", newGame); return; }
+  if (ended) { app.innerHTML = `<div class="copy"><h1>The end.</h1><p class="sub">Thanks for spending the day with me.</p>${ctl(0, "", "New game")}</div>`; bind(newGame); return; }
 
-  const pic = sc.image ? `<img class="pic" src="${esc(sc.image)}" alt="">` : "";
-  const head = `<h1 class="big">${esc(v.title)}</h1>${pic}<p class="sub">${esc(v.text)}</p>`;
-  const type = typeOf(sc);
+  const sc = story.scenes[v.index], type = typeOf(sc), n = v.index + 1;
+  const head = `<div class="kick">${esc(fmt(v.time))}</div><h1>${esc(v.title)}</h1><p class="sub">${esc(v.text)}</p>`;
 
   if (g.phase === "voting") {
     let body = "";
-    if (type === "choice" || type === "binary") body = `<div class="opts">${optsOf(sc).map(o => `<div class="o"><span>${esc(o.label)}</span></div>`).join("")}</div>`;
-    if (type === "rank") body = `<div class="cards">${sc.cards.map(c => `<div class="o">${esc(c.label)}</div>`).join("")}</div>`;
-    if (type === "draw") body = `<p class="caps dim">Drawing on their phones…</p>`;
-    app.innerHTML = head + body;
+    if (type === "choice" || type === "binary") body = `<div class="list">${optsOf(sc).map(o => `<div class="o"><span>${esc(o.label)}</span></div>`).join("")}</div>`;
+    if (type === "rank") body = `<div class="chips">${sc.cards.map(c => `<div class="o">${esc(c.label)}</div>`).join("")}</div>`;
+    if (type === "draw") body = `<p class="sub">Drawing on their phones…</p>`;
     const pct = members ? Math.round(100 * H.n / members) : 0, all = members > 0 && H.n >= members;
-    setBar(pct, `${fmt(v.time)} · ${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "All in. Reveal ✓" : "Reveal", reveal);
-    return;
+    app.innerHTML = pic(sc, n) + `<div class="copy">${head}${body}${ctl(pct, `${H.n} of ${members} ${type === "draw" ? "drawn" : type === "rank" ? "locked in" : "voted"} · ${pct}%`, all ? "Everyone's in. Reveal" : "Reveal")}</div>`;
+    bind(reveal); return;
   }
 
   // result
-  let body = "";
+  let left = pic(sc, n), body = "";
   if (type === "choice" || type === "binary") {
-    const t = H.tally, total = Object.values(t).reduce((a, b) => a + b, 0), top = Math.max(0, ...optsOf(sc).map(o => t[o.id] || 0));
-    body = `<div class="opts">${optsOf(sc).map(o => { const n = t[o.id] || 0, pct = total ? Math.round(100 * n / total) : 0;
-      return `<div class="o ${o.id === v.winner ? "win" : ""}"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${n}</b></div>`; }).join("")}</div>`;
+    const t = H.tally, total = Object.values(t).reduce((a, b) => a + b, 0);
+    body = `<div class="list">${optsOf(sc).map(o => { const c = t[o.id] || 0, pct = total ? Math.round(100 * c / total) : 0;
+      return `<div class="o ${o.id === v.winner ? "win" : ""}"><div class="bar" style="width:${pct}%"></div><span>${esc(o.label)}</span><b>${pct}%</b></div>`; }).join("")}</div>`;
   } else if (type === "draw") {
-    body = `<div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}"><figcaption class="caps dim">${esc(d.name)}</figcaption></figure>`).join("")}</div>`;
+    left = `<div class="vis gal"><div class="gallery">${(H.drawings || []).map(d => `<figure><img src="${d.img}" alt=""><figcaption>${esc(d.name)}</figcaption></figure>`).join("")}</div></div>`;
   } else if (type === "rank") {
-    const ranks = H.ranks || [], n = ranks.length, avg = {};
-    sc.cards.forEach(c => avg[c.id] = n ? ranks.reduce((t, o) => t + o.indexOf(c.id) + 1, 0) / n : 0);
+    const ranks = H.ranks || [], c = ranks.length, avg = {};
+    sc.cards.forEach(k => avg[k.id] = c ? ranks.reduce((t, o) => t + o.indexOf(k.id) + 1, 0) / c : 0);
     const sorted = sc.cards.slice().sort((a, b) => avg[a.id] - avg[b.id]);
-    body = `<div class="two"><div><div class="caps dim">The room said</div><ol class="ladder">${sorted.map(c => `<li>${esc(c.label)}</li>`).join("")}</ol></div><div><div class="caps dim">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
+    body = `<div class="ladders"><div><div class="caps dim">The room said</div><ol class="ladder">${sorted.map(k => `<li>${esc(k.label)}</li>`).join("")}</ol></div><div><div class="caps dim">The real chain</div><ol class="ladder">${v.answer.map(a => `<li>${esc(a)}</li>`).join("")}</ol></div></div>`;
   }
-  app.innerHTML = head.replace(/<p class="sub">.*?<\/p>/, "") + body + `<p class="outcome">${esc(v.outcome || "")}</p>`;
-  setBar(100, fmt(v.time) + (v.tie ? " · Tie, picked at random" : ""), nextLabel(), nextFn());
+  app.innerHTML = left + `<div class="copy"><div class="kick">${esc(fmt(v.time))}</div><h1>${esc(v.title)}</h1>${body}<p class="outcome">${esc(v.outcome || "")}</p>${ctl(100, v.tie ? "Tie, picked at random" : "", nextLabel())}</div>`;
+  bind(nextFn());
 }
+
+// ---- clock transition between questions: the sky turns from one time to the next ----
+function setHands(m) { $("hh").style.transform = `rotate(${m / 2}deg)`; $("mh").style.transform = `rotate(${m * 6}deg)`; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function clockTo(m0, m1) {
+  busy = true; const app = $("app"), ov = $("ov"), hands = [$("hh"), $("mh")];
+  app.classList.add("out"); await sleep(450);
+  hands.forEach(h => h.style.transition = "none"); setHands(m0); $("ovt").textContent = fmt(minToStr(m0));
+  ov.classList.add("on"); await sleep(500);
+  const dur = 1900; hands.forEach(h => h.style.transition = `transform ${dur}ms cubic-bezier(.45,.05,.25,1)`); setHands(m1);
+  const t0 = performance.now(), tick = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / dur), e = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f); $("ovt").textContent = fmt(minToStr(Math.round(m0 + (m1 - m0) * e))); }, 60);
+  await tweenSky(m0, m1, dur); clearInterval(tick); $("ovt").textContent = fmt(minToStr(m1)); await sleep(450);
+}
+function minToStr(m) { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; }
+async function clockDone() { busy = false; lastKey = ""; await refresh(); $("ov").classList.remove("on"); $("app").classList.remove("out"); }
 
 const newGame = async () => { if (confirm("Start a fresh game? Players will need to rejoin.")) { await call("newGame", {}); lastKey = ""; refresh(); } };
 async function openScene(i) {
-  const s = story.scenes[i], type = typeOf(s);
+  if (busy) return;
+  const s = story.scenes[i], type = typeOf(s), prev = H.game.view ? SKY_MINS(H.game.view.time) : 390;
+  await clockTo(prev, SKY_MINS(s.time));
   await call("setView", { phase: "voting", newRound: true, view: { index: i, type, time: s.time, title: s.title, text: s.text, cards: s.cards ? s.cards.map(c => ({ id: c.id, label: c.label })) : undefined, options: (type === "draw" || type === "rank") ? [] : optsOf(s).map(o => ({ id: o.id, label: o.label })) } });
-  lastKey = ""; refresh();
+  await clockDone();
 }
 // One Reveal for every type: lock the round, show what people chose and the real answer.
 async function reveal() {
+  if (busy) return;
   const s = story.scenes[idx()], type = typeOf(s);
   let view = { ...H.game.view, outcome: s.outcome || "" };
   if (type === "choice" || type === "binary") {
@@ -177,9 +185,9 @@ async function reveal() {
   await call("setView", { phase: "result", view });
   lastKey = ""; refresh();
 }
-const endGame = async () => { await call("setView", { phase: "ended" }); lastKey = ""; refresh(); };
+async function endGame() { if (busy) return; await clockTo(SKY_MINS(H.game.view.time), 1260); await call("setView", { phase: "ended" }); await clockDone(); }
 $("new").onclick = e => { e.preventDefault(); newGame(); };
-document.addEventListener("keydown", e => { if ([" ", "Enter", "ArrowRight"].includes(e.key) && !$("act").classList.contains("hide") && e.target === document.body) { e.preventDefault(); $("act").click(); } });
+document.addEventListener("keydown", e => { const a = $("act"); if ([" ", "Enter", "ArrowRight"].includes(e.key) && a && !busy && e.target === document.body) { e.preventDefault(); a.click(); } });
 
 // ---- test tools (?test) ----
 let bots = [], botRound = null;
