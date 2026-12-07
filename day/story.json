@@ -97,20 +97,24 @@
    "text": "I run into a stakeholder in the hallway. Put these people in order, top of the company to bottom.",
    "cards": [
     {
-     "id": "ceo",
-     "label": "CEO"
+     "id": "tim",
+     "label": "Tim Cook"
     },
     {
-     "id": "software",
-     "label": "Head of Software"
+     "id": "john",
+     "label": "John Ternus"
     },
     {
-     "id": "design",
-     "label": "Head of Design"
+     "id": "craig",
+     "label": "Craig"
     },
     {
-     "id": "manager",
-     "label": "My manager"
+     "id": "steve",
+     "label": "Steve"
+    },
+    {
+     "id": "holly",
+     "label": "Holly"
     },
     {
      "id": "me",
@@ -118,13 +122,20 @@
     }
    ],
    "answer": [
-    "ceo",
-    "software",
-    "design",
-    "manager",
+    "john",
+    "craig",
+    "steve",
+    "holly",
     "me"
    ],
-   "outcome": "TODO: the real chain, and how few rungs there are between me and the top."
+   "outcome": "Three rungs between me and the top: Holly, then Steve, then John. It's a lot flatter than you thought.",
+   "reveal": [
+    "John Ternus",
+    "Craig and Steve, side by side",
+    "Holly",
+    "Me, with Robin, Max, Murat, Jake, Sonu, Cheech, Grant, Matt, Nina and Joanne",
+    "(Tim Cook isn't CEO right now. Wild card!)"
+   ]
   },
   {
    "id": "lunch",

@@ -125,7 +125,7 @@ async function closeVote() {
 }
 async function closeRank() {
   const s = story.scenes[idx()], L = labelsOf(s);
-  await call("setView", { phase: "result", view: { ...H.game.view, answer: s.answer.map(a => L[a]), outcome: s.outcome || "" } });
+  await call("setView", { phase: "result", view: { ...H.game.view, answer: s.reveal || s.answer.map(a => L[a]), outcome: s.outcome || "" } });
   refresh();
 }
 async function closeDraw() {
