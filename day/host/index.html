@@ -21,7 +21,6 @@ body{max-width:none;padding:0}
 .gallery figure{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.1)}.gallery img{width:100%;display:block}
 .gallery figcaption{font-size:13px;padding:6px 10px;color:#555;font-weight:500}
 .copy{display:flex;flex-direction:column;gap:2.2vh;max-width:640px}
-.kick{font-size:clamp(16px,1.5vw,24px);font-weight:600;color:var(--dim)}
 .copy h1{font-size:clamp(44px,5.6vw,92px);line-height:1.02;letter-spacing:-.035em}
 .sub{font-size:clamp(18px,1.7vw,28px);color:var(--dim);line-height:1.3}
 .list{display:flex;flex-direction:column;gap:1.1vh;margin-top:1vh}
@@ -35,8 +34,6 @@ body{max-width:none;padding:0}
 .ladders{display:grid;grid-template-columns:1fr 1fr;gap:2vw}.ladders .caps{margin-bottom:.6vh}
 .ladder{margin-left:1.2em}.ladder li{padding:.5vh 0;font-size:clamp(20px,2.2vw,36px);font-weight:560}
 .ctl{display:flex;align-items:center;gap:1.2vw;margin-top:1.6vh}
-#prog{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--fg);transition:width .3s}
-#stat{font-size:clamp(14px,1.2vw,19px);font-weight:500;color:var(--dim);white-space:nowrap}
 .ctl button{font-size:clamp(15px,1.3vw,20px);padding:1.4vh 1.8vw}
 .names{color:var(--dim);font-size:clamp(14px,1.3vw,20px)}
 #ov{background:#fff;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;opacity:0;pointer-events:none;transition:opacity .45s}
@@ -112,7 +109,7 @@ function draw() {
   app.classList.toggle("solo", ended);
 
   if (lobby) {
-    app.innerHTML = `<div class="vis qr">${qrSVG(8)}</div><div class="copy"><div class="kick">Scan to join</div><h1>A Day in SF</h1><p class="sub">${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
+    app.innerHTML = `<div class="vis qr">${qrSVG(8)}</div><div class="copy"><h1>A Day in SF</h1><p class="sub">Scan to join · ${esc(url.replace(/^https?:\/\//, ""))}</p><p class="sub"><b style="color:var(--fg)">${members}</b> in the room</p><p class="names">${esc((H.names || []).join(", "))}</p>${ctl(0, "", "Start the day")}</div>`;
     bind(() => openScene(0)); return;
   }
   if (ended) { app.innerHTML = `<div class="copy"><h1>The end.</h1><p class="sub">Thanks for spending the day with me.</p>${ctl(0, "", "New game")}</div>`; bind(newGame); return; }
