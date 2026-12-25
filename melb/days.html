@@ -6,74 +6,78 @@
 <title>Melbourne, last stretch</title>
 <meta name="robots" content="noindex">
 <style>
-/* Styles follow carlos-m.com/melb: Inter, quiet greys, hairline dividers, 400 and 500 weights.
-   Adapted to Apple Calendar's week view: day columns, an hour grid, quiet event cards. */
+/* VOICE: calm and left-aligned, like the old carlos-m.com/seattle page and an Apple newsroom article.
+   IDEA: Apple Calendar's week view, mostly white space: day tiles, faint hour lines, soft tinted events.
+   COLOUR: system background and labels; events in pale system tints; today's tile in red.
+   TYPE: Inter, falling back to the system font; bold title, secondary lede.
+   LAYOUT: generous header, sticky blurred day bar, hour grid, tap an event for details. */
+:root{color-scheme:light dark;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+--bg:light-dark(#ffffff,#000000);--label:light-dark(#1d1d1f,#f5f5f7);--secondary:light-dark(#6e6e73,#98989d);
+--divider:light-dark(#ececee,#1c1c1e);--tile:light-dark(#ffffff,#1c1c1e);--tile-edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));
+--red:light-dark(#ff383c,#ff4245);--bar:light-dark(rgba(255,255,255,.85),rgba(0,0,0,.8));
+--fam:light-dark(#ff383c,#ff4245);--fr:light-dark(#34c759,#30d158);--trip:light-dark(#ff9500,#ff9f0a);
+--city:light-dark(#d9a400,#ffd60a);--go:light-dark(#8e8e93,#8e8e93);--fly:light-dark(#0066cc,#2997ff);--H:48px;--g:56px}
 *{margin:0;padding:0;box-sizing:border-box;min-width:0}
-:root{color-scheme:light dark;--bg:#F4F4F4;--fg1:#222;--fg2:#666;--fg3:#aaa;--divider:rgba(0,0,0,.08);--card:#fff;--we:rgba(0,0,0,.018);
---fam:#d9534a;--fr:#4f9d69;--trip:#d98a3a;--city:#b8962e;--go:#b3b3b3;--fly:#5b84c4;--H:46px;--g:46px}
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg1:#fff;--fg2:#aaa;--fg3:#666;--divider:rgba(255,255,255,.14);--card:#1d1d1d;--we:rgba(255,255,255,.025);--go:#5a5a5a}}
 html,body{height:100%}
-html{color:var(--fg2);background:var(--bg);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font:100%/1.5 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif}
-body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--bg)}
-header{flex:none;padding:2rem 2rem 1rem}
-.page-title{font-size:1.5rem;font-weight:400;letter-spacing:-.03rem;color:var(--fg1);line-height:1.3}
-header p{color:var(--fg3);margin-top:.15rem}
-header a{color:var(--fg3);text-decoration:none}
-header a:hover{color:var(--fg2)}
+body{background:var(--bg);color:var(--label);font:400 17px/1.47 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+a{color:light-dark(#0066cc,#2997ff);text-decoration:none}
+a:hover{text-decoration:underline}
+header{flex:none;padding:48px 20px 28px;padding-left:max(20px,var(--g))}
+h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacing:-.02em}
+.lede{margin-top:10px;font-size:19px;line-height:1.38;color:var(--secondary);max-width:34em}
 .sc{flex:1;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}
 .sc::-webkit-scrollbar{display:none}
 .grid{position:relative;width:calc(var(--g) + var(--n-days) * var(--cw))}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);background-clip:padding-box;display:flex;border-bottom:1px solid transparent;transition:border-color .2s}
+.top{position:sticky;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .sc.stuck .top{border-bottom-color:var(--divider)}
 .corner{position:sticky;left:0;z-index:6;flex:0 0 var(--g);background:var(--bg)}
-.dh{flex:0 0 var(--cw);scroll-snap-align:start;padding:.25rem .3rem .6rem}
-.dh .w{font-size:.8125rem;color:var(--fg3)}
-.dh .n{font-size:1.5rem;font-weight:400;letter-spacing:-.03rem;color:var(--fg1);line-height:1.2;display:flex;align-items:baseline;gap:.4rem}
-.dh .n small{font-size:.8125rem;letter-spacing:0;color:var(--fg3)}
-.dh.today .w{color:var(--fg1);font-weight:500}
-.dh.today .n span{border-bottom:1.5px solid var(--fg1)}
-.ad{display:flex;flex-direction:column;gap:.1rem;margin-top:.4rem}
-.chip{display:flex;align-items:center;gap:.35rem;font-size:.8125rem;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c)}
-.chip.sl{color:var(--fg3)}
-.chip.sl::before{display:none}
-.chip.sl.b{color:var(--fg1)}
-.body{display:flex;position:relative}
+.dh{flex:0 0 var(--cw);scroll-snap-align:start;padding:4px 8px 16px 6px}
+.hd{display:flex;align-items:center;gap:10px}
+.cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:44px;height:44px;border-radius:10px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--tile-edge);font-weight:700}
+.cal .m{font-size:11px;line-height:12px;color:var(--red);text-transform:uppercase}
+.cal .d{font-size:17px;line-height:18px}
+.dh.today .cal{background:var(--red);box-shadow:none;color:#fff}
+.dh.today .cal .m{color:#fff}
+.hd .t{font-size:13px;color:var(--secondary);line-height:1.3}
+.hd .t b{display:block;font-weight:600;color:var(--label)}
+.ad{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.chip{font-size:13px;line-height:1.35;font-weight:500;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.sl{color:var(--secondary);font-weight:400}
+.chip.sl.b{color:var(--label)}
+.body{display:flex;position:relative;padding-bottom:24px}
 .gut{position:sticky;left:0;z-index:4;flex:0 0 var(--g);background:var(--bg);height:calc(var(--hours) * var(--H))}
-.gut span{position:absolute;right:.5rem;transform:translateY(-50%);font-size:.6875rem;color:var(--fg3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.col{position:relative;flex:0 0 var(--cw);border-left:1px solid var(--divider);height:calc(var(--hours) * var(--H));
- background-image:linear-gradient(var(--divider) 1px,transparent 1px);background-size:100% var(--H)}
-.col.we{background-color:var(--we)}
-.ev{position:absolute;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;border-radius:6px;padding:.3rem .4rem .3rem .55rem;
- background:var(--card);color:var(--fg1);box-shadow:inset 2px 0 0 var(--c),0 0 0 1px var(--divider)}
-.ev.go{background:transparent;box-shadow:inset 2px 0 0 var(--c)}
-.ev.go b{color:var(--fg3)}
-.ev.opt{background:transparent;box-shadow:inset 2px 0 0 var(--c);outline:1px dashed var(--divider);outline-offset:-1px}
-.ev b{display:block;font-size:.8125rem;font-weight:400;line-height:1.25}
-.ev i{display:block;font-style:normal;font-size:.75rem;color:var(--fg3);margin-top:.05rem}
-.ev:hover{box-shadow:inset 2px 0 0 var(--c),0 0 0 1px var(--fg3)}
-.ev:focus-visible{outline:2px solid var(--fg3);outline-offset:2px}
-.now{position:absolute;left:-1px;right:0;height:1.5px;background:var(--fg1);z-index:3;pointer-events:none}
-.now::before{content:"";position:absolute;left:-3px;top:-2.5px;width:6.5px;height:6.5px;border-radius:50%;background:var(--fg1)}
-.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--bg);border-top:1px solid var(--divider);padding:1.25rem 2rem calc(1.5rem + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.gut span{position:absolute;right:10px;transform:translateY(-50%);font-size:11px;color:var(--secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.col{position:relative;flex:0 0 var(--cw);height:calc(var(--hours) * var(--H));background-image:linear-gradient(var(--divider) 1px,transparent 1px);background-size:100% var(--H)}
+.ev{position:absolute;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;border-radius:8px;padding:5px 8px;
+ background:color-mix(in srgb,var(--c) 13%,var(--bg));color:var(--label)}
+.ev.go{background:transparent;padding-left:6px}
+.ev.go b{font-weight:500;color:var(--secondary)}
+.ev.opt{background:color-mix(in srgb,var(--c) 6%,var(--bg))}
+.ev b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.ev i{display:block;font-style:normal;font-size:12px;color:var(--secondary);margin-top:1px}
+.ev:hover{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.ev.go:hover{background:var(--divider)}
+.ev:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.now{position:absolute;left:0;right:0;height:1.5px;background:var(--red);z-index:3;pointer-events:none}
+.now::before{content:"";position:absolute;left:-4px;top:-3px;width:7.5px;height:7.5px;border-radius:50%;background:var(--red)}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--divider);padding:24px 20px calc(28px + env(safe-area-inset-bottom));padding-left:max(20px,var(--g));transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none}
-.sheet .d{color:var(--fg3)}
-.sheet h3{margin:.15rem 0 .35rem;font-size:1.5rem;font-weight:400;letter-spacing:-.03rem;line-height:1.25;color:var(--fg1);display:flex;gap:.6rem;align-items:center}
-.sheet h3 i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
-.sheet p{max-width:30rem}
-.sheet .x{position:absolute;top:1rem;right:1.5rem;border:0;background:none;font:inherit;color:var(--fg2);padding:.25rem;cursor:pointer}
-.sheet .x:hover{color:var(--fg1)}
-@media (min-width:900px){header,.sheet{padding-left:calc(var(--g) + .3rem)}}
+.sheet .d{font-size:13px;color:var(--secondary)}
+.sheet h3{margin:4px 0 6px;font-size:21px;font-weight:600;line-height:1.25;display:flex;gap:10px;align-items:center;padding-right:60px}
+.sheet h3 i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sheet p{max-width:34em;color:var(--secondary)}
+.sheet .x{position:absolute;top:20px;right:20px;border:0;background:none;font:600 15px var(--font);color:light-dark(#0066cc,#2997ff);padding:4px;cursor:pointer}
+@media (prefers-color-scheme:dark){.ev{background:color-mix(in srgb,var(--c) 24%,var(--bg))}.ev.opt{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.ev:hover{background:color-mix(in srgb,var(--c) 32%,var(--bg))}.ev.go{background:transparent}}
 @media (prefers-reduced-motion:reduce){.sheet,.top{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
-  <h1 class="page-title">Melbourne, last stretch</h1>
-  <p>25 December to 5 January · <a href="/melb">Food spots</a></p>
+  <h1>Melbourne, last stretch</h1>
+  <p class="lede">25 December to 5 January. Family first, friends on the 28th and 30th. <a href="/melb">Food spots</a></p>
 </header>
 <div class="sc" id="sc"><div class="grid" id="grid"></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="st"><button class="x" id="sx" type="button">Done</button><div class="d" id="sd"></div><h3 id="st"></h3><p id="sn"></p></div>
@@ -139,7 +143,7 @@ const D=[
  ['fly','Check in',10.25,12.5,'Family send-off.'],
  ['fly','Flight',12.75,13.75,'Departs 12:45pm.']]]
 ];
-const S=7,E=25,H=46,G=46;
+const S=7,E=25,H=48,G=56;
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dt=s=>new Date(s+'T00:00:00Z');
 const fmt=h=>{h=((h%24)+24)%24;const m=Math.round((h%1)*12)*5,hh=Math.floor(h),ap=hh<12?'am':'pm',x=hh%12||12;return m?`${x}:${String(m).padStart(2,'0')}${ap}`:`${x}${ap}`};
@@ -153,7 +157,7 @@ for(let h=S+1;h<E;h++)gut+=`<span style="top:${(h-S)*H}px">${h===24?'12am':fmt(h
 const LAB={C:'☾ Cranbourne',B:'☾ Brunswick'};
 D.forEach(([d,sl,t,ad,ev],di)=>{
   const x=dt(d),wd=x.getUTCDay(),we=wd===0||wd===6,today=d===now.d;
-  top+=`<div class="dh${today?' today':''}"><div class="w">${WD[wd]}${today?' · Today':''}</div><div class="n"><span>${x.getUTCDate()}</span>${t?`<small>${t}</small>`:''}</div><div class="ad">${ad.map(([c,s])=>`<span class="chip" style="--c:var(--${c})">${esc(s)}</span>`).join('')}${sl?`<span class="chip sl${sl==='B'?' b':''}">${LAB[sl]}</span>`:''}</div></div>`;
+  top+=`<div class="dh${today?' today':''}"><div class="hd"><span class="cal"><span class="m">${WD[wd]}</span><span class="d">${x.getUTCDate()}</span></span><span class="t">${today?'<b>Today</b>':''}${t||'&nbsp;'}</span></div><div class="ad">${ad.map(([c,s])=>`<span class="chip" style="--c:var(--${c})">${esc(s)}</span>`).join('')}${sl?`<span class="chip sl${sl==='B'?' b':''}">${LAB[sl]}</span>`:''}</div></div>`;
   // lanes for overlaps
   const items=ev.map((e,i)=>({e,i,s:e[2],f:e[3]})).sort((a,b)=>a.s-b.s);
   let groups=[],cur=[],end=-1;
