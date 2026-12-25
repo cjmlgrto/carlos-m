@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melbourne, last stretch</title>
+<meta name="robots" content="noindex">
+<style>
+/* VOICE: quiet and personal, like Apple Calendar.
+   IDEA: Apple Calendar's week view for the last stretch: day columns, an hour grid, tinted blocks.
+   COLOUR and TYPE: white and black, system tints, today's date in a red circle; system font.
+   LAYOUT: title, all-day row with where you sleep, hour grid; tap an event for details. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--sub:light-dark(#8e8e93,#8e8e93);
+--line:light-dark(#e5e5ea,#262628);--card:light-dark(#f2f2f7,#1c1c1e);--red:light-dark(#ff3b30,#ff453a);
+--fam:light-dark(#ff3b30,#ff453a);--fr:light-dark(#34c759,#30d158);--trip:light-dark(#ff9500,#ff9f0a);
+--city:light-dark(#c99a00,#ffd60a);--go:light-dark(#8e8e93,#98989d);--fly:light-dark(#007aff,#0a84ff);
+--H:46px;--g:46px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:14px 16px 10px;flex:none}
+header p{margin:0;color:var(--sub);font-size:14px;font-weight:500}
+header h1{margin:2px 0 0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sc{flex:1;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);-webkit-overflow-scrolling:touch}
+.grid{position:relative;width:calc(var(--g) + var(--n-days) * var(--cw))}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;border-bottom:1px solid var(--line)}
+.corner{position:sticky;left:0;z-index:6;flex:0 0 var(--g);background:var(--bg);font-size:10px;color:var(--sub);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 6px 6px 0}
+.dh{flex:0 0 var(--cw);scroll-snap-align:start;padding:6px 3px 6px;border-left:1px solid var(--line)}
+.dh .w{font-size:12px;font-weight:600;color:var(--sub);text-align:center;text-transform:uppercase;letter-spacing:.02em}
+.dh .n{margin:2px auto 0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:600}
+.dh.today .n{background:var(--red);color:#fff}
+.dh.today .w{color:var(--red)}
+.dh .t{font-size:11px;color:var(--sub);text-align:center;margin-top:1px;height:14px}
+.ad{display:flex;flex-direction:column;gap:2px;margin-top:5px}
+.chip{display:block;font-size:11.5px;font-weight:600;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ background:color-mix(in srgb,var(--c) 20%,var(--bg));color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.chip.sl{background:var(--card);color:var(--sub);font-weight:500}
+.chip.sl.b{color:var(--ink)}
+.body{display:flex;position:relative}
+.gut{position:sticky;left:0;z-index:4;flex:0 0 var(--g);background:var(--bg);height:calc(var(--hours) * var(--H))}
+.gut span{position:absolute;right:6px;transform:translateY(-50%);font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.col{position:relative;flex:0 0 var(--cw);border-left:1px solid var(--line);height:calc(var(--hours) * var(--H));
+ background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--H)}
+.col.we{background-color:color-mix(in srgb,var(--card) 45%,transparent)}
+.ev{position:absolute;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;border-radius:5px;padding:3px 5px 3px 7px;
+ background:color-mix(in srgb,var(--c) 18%,var(--bg));color:color-mix(in srgb,var(--c) 62%,var(--ink));box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--bg)}
+.ev.opt{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--bg)) 0 5px,color-mix(in srgb,var(--c) 8%,var(--bg)) 5px 10px)}
+.ev b{display:block;font-size:12px;font-weight:650;line-height:1.2}
+.ev i{display:block;font-style:normal;font-size:11px;opacity:.8;margin-top:1px}
+.ev:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.now{position:absolute;left:-1px;right:0;height:2px;background:var(--red);z-index:3;pointer-events:none}
+.now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--card);border-radius:18px 18px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));
+ box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .d{font-size:13px;color:var(--sub);font-weight:600}
+.sheet h3{margin:3px 0 4px;font-size:22px;line-height:1.2;display:flex;gap:8px;align-items:baseline}
+.sheet h3 i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);transform:translateY(-2px)}
+.sheet p{margin:6px 0 0;max-width:60ch}
+.sheet .x{position:absolute;top:10px;right:12px;border:0;background:none;font:inherit;font-size:15px;color:var(--fly);padding:6px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <p>Melbourne · last stretch</p>
+  <h1>December – January</h1>
+</header>
+<div class="sc" id="sc"><div class="grid" id="grid"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="st"><button class="x" id="sx" type="button">Done</button><div class="d" id="sd"></div><h3 id="st"></h3><p id="sn"></p></div>
+<script>
+{
+// [cat, title, start, end, note, optional]; hours as decimals, past 24 = after midnight
+const D=[
+['2026-12-25','C','23°',[['fam','Christmas']],[
+ ['fam','Christmas breakfast',8,9.5,'Breakfast together before your brother leaves.'],
+ ['go','Brother to work',9.75,10.75,'His shift at the airport is 11am to 7pm.'],
+ ['fam','Christmas at home',11,19.5,'A slow Christmas in Cranbourne.'],
+ ['fam','Christmas dinner',20.25,22.5,'Brother back from work and stays over.']]],
+['2026-12-26','C','20°',[['trip','Bendigo, everyone']],[
+ ['go','Drive to Bendigo',9,11.67,'Everyone leaves from Cranbourne. About 2h40.'],
+ ['trip','Bendigo',11.67,16,'Day in Bendigo with the whole family.'],
+ ['go','Drive home',16,18.67,'Back to Cranbourne.']]],
+['2026-12-27','C','24°',[['trip','Flinders'],['fam','Brother off']],[
+ ['go','Drive to Flinders',9.5,10.4,'About 50 minutes.'],
+ ['trip','Pier and mussels',10.5,12,'Mussels from the van by the pier. Text Harry on 0412 220 031 on Saturday to check they are selling.'],
+ ['trip','Lunch in the village',12,13.5,''],
+ ['trip','Cape Schanck',14,15.25,'Lighthouse on the way home.'],
+ ['fam','Cook the mussels',18,20.5,'Dinner at home.']]],
+['2026-12-28','C','32°',[['fr','Dandenongs, friends']],[
+ ['go','Drive to the city',7.75,8.9,'Park at Brunswick and tram in, or park in the city. Brother heads home.'],
+ ['fr','Dandenongs with friends',9,18,'City, Mt Dandenong, then back to the city. Start time to confirm.'],
+ ['go','Drive home',18.5,19.6,'Or stay in Brunswick if it runs late.']]],
+['2026-12-29','C','36°',[['city','City day, family'],['fam','Parents’ last day off']],[
+ ['go','Drive in',10,11,'After peak hour.'],
+ ['city','NGV International',11,13,'Air-conditioned and free.'],
+ ['city','Lunch, Supernormal',13,14.5,'180 Flinders Ln.'],
+ ['city','Hareruya gelato',14.75,15.25,'27 Somerset Pl.'],
+ ['go','Drive home',15.5,16.5,'']]],
+['2026-12-30','B','19°',[['fam','Grandparents'],['fr','Movie']],[
+ ['fam','Drive to Lysterfield',11.5,12,'With the grandparents.'],
+ ['fam','Lunch, Stella’s Kitchen',12,13.5,'18 Horswood Rd. Call (03) 9658 5912 to book.'],
+ ['fam','Lake walk',13.5,14.25,'Short, flat stroll by Lysterfield Lake.'],
+ ['go','Drop off, then Brunswick',14.5,16.5,'Grandparents home, then about 1h15 to Brunswick.'],
+ ['fr','Coffee with a friend',16.75,18,'',1],
+ ['fr','Movie with friends',19,22,'In the city. Check the view down Canning St on the way home.']]],
+['2026-12-31','B','18°',[['fam','NYE in Brunswick']],[
+ ['fam','Clean and shop',10,14,'Get the house ready.'],
+ ['fam','Cook',14,18.5,'Brother home after his shift ends at 4.'],
+ ['fam','Family dinner',18.5,22,'The family drives up from Cranbourne. Grandparents can head home after dessert.'],
+ ['fam','Fireworks, Linear Park',23.67,24.5,'Midnight rooftop show, straight down Canning St. Stand in the middle of the grass. Bring chairs.']]],
+['2027-01-01','C','21°',[['fam','New Year’s Day']],[
+ ['go','Drive to Cranbourne',10.5,11.5,''],
+ ['fam','Yum cha',12,13.5,''],
+ ['fam','Cranbourne Gardens',15,16.5,'Mild day for the Botanic Gardens.']]],
+['2027-01-02','C','',[['trip','Yarra Valley']],[
+ ['go','Drive',9,10.25,''],
+ ['trip','Healesville Sanctuary',10.25,13,''],
+ ['trip','Winery lunch',13.5,15,''],
+ ['go','Drive home',15.25,16.5,'']]],
+['2027-01-03','C','',[],[
+ ['fam','Slow morning',9,11.5,''],
+ ['fam','Farewell dinner',18.5,21.5,'You cook, with your brother there too.']]],
+['2027-01-04','C','',[],[
+ ['fam','Pack',9,11.5,'Pack fully so tomorrow morning stays calm.'],
+ ['fr','Lunch with friends',12.5,14,'',1],
+ ['fam','Farewell dinner',18.5,21,'Last night in Cranbourne.']]],
+['2027-01-05',null,'',[['fly','Fly out']],[
+ ['go','Drive to the airport',8.75,10.25,'About 1h15 plus a buffer.'],
+ ['fly','Check in',10.25,12.5,'Family send-off.'],
+ ['fly','Flight',12.75,13.75,'Departs 12:45pm.']]]
+];
+const S=7,E=25,H=46,G=46;
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dt=s=>new Date(s+'T00:00:00Z');
+const fmt=h=>{h=((h%24)+24)%24;const m=Math.round((h%1)*12)*5,hh=Math.floor(h),ap=hh<12?'am':'pm',x=hh%12||12;return m?`${x}:${String(m).padStart(2,'0')}${ap}`:`${x}${ap}`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mel=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:`${p.year}-${p.month}-${p.day}`,h:(+p.hour%24)+(+p.minute)/60}};
+const now=mel();
+const grid=document.getElementById('grid'),sc=document.getElementById('sc');
+grid.style.setProperty('--n-days',D.length);grid.style.setProperty('--hours',E-S);
+let top='<div class="corner">all-day</div>',cols='',gut='';
+for(let h=S+1;h<E;h++)gut+=`<span style="top:${(h-S)*H}px">${h===24?'12am':fmt(h)}</span>`;
+const LAB={C:'☾ Cranbourne',B:'☾ Brunswick'};
+D.forEach(([d,sl,t,ad,ev],di)=>{
+  const x=dt(d),wd=x.getUTCDay(),we=wd===0||wd===6,today=d===now.d;
+  top+=`<div class="dh${today?' today':''}"><div class="w">${WD[wd]}</div><div class="n">${x.getUTCDate()}</div><div class="t">${t}</div><div class="ad">${ad.map(([c,s])=>`<span class="chip" style="--c:var(--${c})">${esc(s)}</span>`).join('')}${sl?`<span class="chip sl${sl==='B'?' b':''}">${LAB[sl]}</span>`:''}</div></div>`;
+  // lanes for overlaps
+  const items=ev.map((e,i)=>({e,i,s:e[2],f:e[3]})).sort((a,b)=>a.s-b.s);
+  let groups=[],cur=[],end=-1;
+  for(const it of items){if(it.s>=end&&cur.length){groups.push(cur);cur=[]}cur.push(it);end=Math.max(end,it.f)}
+  if(cur.length)groups.push(cur);
+  let html='';
+  for(const g of groups){const lanes=[];for(const it of g){let l=lanes.findIndex(z=>z<=it.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.f;it.l=l}
+    const n=lanes.length;
+    for(const it of g){const[c,ti,s,f,,o]=it.e,hgt=Math.max((f-s)*H-2,18),short=hgt<34;
+      html+=`<button type="button" class="ev${o?' opt':''}" data-k="${di}:${it.i}" style="--c:var(--${c});top:${(s-S)*H+1}px;height:${hgt}px;left:calc(${it.l}*100%/${n} + 2px);width:calc(100%/${n} - 4px)"><b>${esc(ti)}</b>${short?'':`<i>${fmt(s)}</i>`}</button>`}}
+  if(today&&now.h>=S&&now.h<E)html+=`<div class="now" style="top:${(now.h-S)*H}px"></div>`;
+  cols+=`<div class="col${we?' we':''}">${html}</div>`;
+});
+grid.innerHTML=`<div class="top">${top}</div><div class="body"><div class="gut">${gut}</div>${cols}</div>`;
+const size=()=>{const w=sc.clientWidth,n=w<560?3:w<900?5:7;grid.style.setProperty('--cw',Math.floor((w-G)/n)+'px')};
+size();addEventListener('resize',size);
+let ti=D.findIndex(r=>r[0]===now.d);if(ti<0)ti=now.d<D[0][0]?0:D.length-1;
+const cw=parseFloat(getComputedStyle(grid).getPropertyValue('--cw'));
+sc.scrollLeft=ti*cw;
+sc.scrollTop=Math.max(0,((ti>=0&&D[ti][0]===now.d&&now.h>S+1?Math.min(now.h-1.5,E-8):8)-S)*H);
+const sh=document.getElementById('sheet');
+grid.addEventListener('click',e=>{const b=e.target.closest('.ev');if(!b)return;const[di,i]=b.dataset.k.split(':').map(Number),[d]=D[di],[c,t,s,f,n]=D[di][4][i],x=dt(d);
+  document.getElementById('sd').textContent=`${WD[x.getUTCDay()]} ${x.getUTCDate()} ${MO[x.getUTCMonth()]} · ${fmt(s)} – ${fmt(f)}`;
+  const st=document.getElementById('st');st.innerHTML=`<i style="--c:var(--${c})"></i>${esc(t)}`;
+  document.getElementById('sn').textContent=n||'';sh.classList.add('on')});
+document.getElementById('sx').onclick=()=>sh.classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')sh.classList.remove('on')});
+}
+</script>
+</body>
+</html>
