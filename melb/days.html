@@ -13,7 +13,7 @@
    LAYOUT: generous header, sticky blurred day bar, hour grid, tap an event for details. */
 :root{color-scheme:light dark;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
 --bg:light-dark(#ffffff,#000000);--label:light-dark(#1d1d1f,#f5f5f7);--secondary:light-dark(#6e6e73,#98989d);
---divider:light-dark(#ececee,#1c1c1e);--tile:light-dark(#ffffff,#1c1c1e);--tile-edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));
+--divider:light-dark(#ececee,#1c1c1e);--soft:light-dark(#f5f5f7,#141415);--tile:light-dark(#ffffff,#1c1c1e);--tile-edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));
 --red:light-dark(#ff383c,#ff4245);--bar:light-dark(rgba(255,255,255,.85),rgba(0,0,0,.8));
 --fam:light-dark(#ff383c,#ff4245);--fr:light-dark(#34c759,#30d158);--trip:light-dark(#ff9500,#ff9f0a);
 --city:light-dark(#d9a400,#ffd60a);--go:light-dark(#8e8e93,#8e8e93);--fly:light-dark(#0066cc,#2997ff);--H:48px;--g:56px}
@@ -22,9 +22,9 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--label);font:400 17px/1.47 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 a{color:light-dark(#0066cc,#2997ff);text-decoration:none}
 a:hover{text-decoration:underline}
-header{flex:none;padding:48px 20px 28px;padding-left:max(20px,var(--g))}
-h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacing:-.02em}
-.lede{margin-top:10px;font-size:19px;line-height:1.38;color:var(--secondary);max-width:34em}
+header{flex:none;padding:20px 20px 12px;padding-left:max(20px,var(--g));display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+h1{font-size:17px;font-weight:600;line-height:1.3}
+.lede{font-size:15px;line-height:1.3;color:var(--secondary)}
 .sc{flex:1;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}
 .sc::-webkit-scrollbar{display:none}
 .grid{position:relative;width:calc(var(--g) + var(--n-days) * var(--cw))}
@@ -32,14 +32,14 @@ h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacin
 .sc.stuck .top{border-bottom-color:var(--divider)}
 .corner{position:sticky;left:0;z-index:6;flex:0 0 var(--g);background:var(--bg)}
 .dh{flex:0 0 var(--cw);scroll-snap-align:start;padding:4px 8px 16px 6px}
-.hd{display:flex;align-items:center;gap:10px}
-.cal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:44px;height:44px;border-radius:10px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--tile-edge);font-weight:700}
-.cal .m{font-size:11px;line-height:12px;color:var(--red);text-transform:uppercase}
-.cal .d{font-size:17px;line-height:18px}
-.dh.today .cal{background:var(--red);box-shadow:none;color:#fff}
-.dh.today .cal .m{color:#fff}
-.hd .t{font-size:13px;color:var(--secondary);line-height:1.3}
-.hd .t b{display:block;font-weight:600;color:var(--label)}
+.hd{display:block}
+.hd .w{font-size:13px;color:var(--secondary);display:block}
+.hd .n{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.hd .t{margin-left:6px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--secondary)}
+.dh.today .w,.dh.today .n{color:var(--red)}
+
+
+
 .ad{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .chip{font-size:13px;line-height:1.35;font-weight:500;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.sl{color:var(--secondary);font-weight:400}
@@ -48,14 +48,15 @@ h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacin
 .gut{position:sticky;left:0;z-index:4;flex:0 0 var(--g);background:var(--bg);height:calc(var(--hours) * var(--H))}
 .gut span{position:absolute;right:10px;transform:translateY(-50%);font-size:11px;color:var(--secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .col{position:relative;flex:0 0 var(--cw);height:calc(var(--hours) * var(--H));background-image:linear-gradient(var(--divider) 1px,transparent 1px);background-size:100% var(--H)}
-.ev{position:absolute;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;border-radius:8px;padding:5px 8px;
- background:color-mix(in srgb,var(--c) 13%,var(--bg));color:var(--label)}
+.ev{position:absolute;border:0;margin:0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;border-radius:8px;padding:5px 8px;background:var(--soft);color:var(--label)}
 .ev.go{background:transparent;padding-left:6px}
 .ev.go b{font-weight:500;color:var(--secondary)}
-.ev.opt{background:color-mix(in srgb,var(--c) 6%,var(--bg))}
+.ev.opt{background:transparent;box-shadow:inset 0 0 0 1px var(--soft)}
 .ev b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.ev b::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1.5px}
+.ev.go b::before{display:none}
 .ev i{display:block;font-style:normal;font-size:12px;color:var(--secondary);margin-top:1px}
-.ev:hover{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.ev:hover{background:var(--divider)}
 .ev.go:hover{background:var(--divider)}
 .ev:focus-visible{outline:2px solid var(--c);outline-offset:1px}
 .now{position:absolute;left:0;right:0;height:1.5px;background:var(--red);z-index:3;pointer-events:none}
@@ -67,7 +68,6 @@ h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacin
 .sheet h3 i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
 .sheet p{max-width:34em;color:var(--secondary)}
 .sheet .x{position:absolute;top:20px;right:20px;border:0;background:none;font:600 15px var(--font);color:light-dark(#0066cc,#2997ff);padding:4px;cursor:pointer}
-@media (prefers-color-scheme:dark){.ev{background:color-mix(in srgb,var(--c) 24%,var(--bg))}.ev.opt{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.ev:hover{background:color-mix(in srgb,var(--c) 32%,var(--bg))}.ev.go{background:transparent}}
 @media (prefers-reduced-motion:reduce){.sheet,.top{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +77,7 @@ h1{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.08;letter-spacin
 <body>
 <header>
   <h1>Melbourne, last stretch</h1>
-  <p class="lede">25 December to 5 January. Family first, friends on the 28th and 30th. <a href="/melb">Food spots</a></p>
+  <p class="lede">25 Dec – 5 Jan · <a href="/melb">Food spots</a></p>
 </header>
 <div class="sc" id="sc"><div class="grid" id="grid"></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="st"><button class="x" id="sx" type="button">Done</button><div class="d" id="sd"></div><h3 id="st"></h3><p id="sn"></p></div>
@@ -157,7 +157,7 @@ for(let h=S+1;h<E;h++)gut+=`<span style="top:${(h-S)*H}px">${h===24?'12am':fmt(h
 const LAB={C:'☾ Cranbourne',B:'☾ Brunswick'};
 D.forEach(([d,sl,t,ad,ev],di)=>{
   const x=dt(d),wd=x.getUTCDay(),we=wd===0||wd===6,today=d===now.d;
-  top+=`<div class="dh${today?' today':''}"><div class="hd"><span class="cal"><span class="m">${WD[wd]}</span><span class="d">${x.getUTCDate()}</span></span><span class="t">${today?'<b>Today</b>':''}${t||'&nbsp;'}</span></div><div class="ad">${ad.map(([c,s])=>`<span class="chip" style="--c:var(--${c})">${esc(s)}</span>`).join('')}${sl?`<span class="chip sl${sl==='B'?' b':''}">${LAB[sl]}</span>`:''}</div></div>`;
+  top+=`<div class="dh${today?' today':''}"><div class="hd"><span class="w">${today?'Today':WD[wd]}</span><span class="n">${x.getUTCDate()}<span class="t">${t}</span></span></div><div class="ad">${ad.map(([c,s])=>`<span class="chip" style="--c:var(--${c})">${esc(s)}</span>`).join('')}${sl?`<span class="chip sl${sl==='B'?' b':''}">${LAB[sl]}</span>`:''}</div></div>`;
   // lanes for overlaps
   const items=ev.map((e,i)=>({e,i,s:e[2],f:e[3]})).sort((a,b)=>a.s-b.s);
   let groups=[],cur=[],end=-1;
@@ -166,7 +166,7 @@ D.forEach(([d,sl,t,ad,ev],di)=>{
   let html='';
   for(const g of groups){const lanes=[];for(const it of g){let l=lanes.findIndex(z=>z<=it.s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.f;it.l=l}
     const n=lanes.length;
-    for(const it of g){const[c,ti,s,f,,o]=it.e,hgt=Math.max((f-s)*H-2,18),short=hgt<34;
+    for(const it of g){const[c,ti,s,f,,o]=it.e,hgt=Math.max((f-s)*H-2,18),short=hgt<42;
       html+=`<button type="button" class="ev${o?' opt':''}${c==='go'?' go':''}" data-k="${di}:${it.i}" style="--c:var(--${c});top:${(s-S)*H+1}px;height:${hgt}px;left:calc(${it.l}*100%/${n} + 2px);width:calc(100%/${n} - 4px)"><b>${esc(ti)}</b>${short?'':`<i>${fmt(s)}</i>`}</button>`}}
   if(today&&now.h>=S&&now.h<E)html+=`<div class="now" style="top:${(now.h-S)*H}px"></div>`;
   cols+=`<div class="col${we?' we':''}">${html}</div>`;
